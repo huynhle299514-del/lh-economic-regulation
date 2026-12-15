@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkedBusinessData } from "@/features/economic/governance";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Archive, ArchiveRestore, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -112,6 +113,7 @@ export default async function ResourceDetail({ params }: { params: Promise<{ org
         </Card>
 
         <div className="grid gap-4 lg:col-span-2">
+          <LinkedBusinessData slug={slug} orgId={ctx.org.id} resourceId={r.id} />
           <Card>
             <CardHeader className="flex-row items-start justify-between">
               <div>

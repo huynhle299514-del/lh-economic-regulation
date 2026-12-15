@@ -5,11 +5,12 @@ import { ArrowLeft, Gavel, Pencil, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org";
 import { CodeLink, DetailRow, PageHeader, StatusBadge } from "@/components/common";
+import { BasisBadge, Money } from "@/components/economic";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmAction, InlineAction } from "@/components/forms";
-import { assertion, decisionStatus, effort, findingStatus, label, recommendationStatus, verification } from "@/lib/labels";
+import { assertion, decisionStatus, effort, findingStatus, label, recommendationStatus, verification, recommendationKind } from "@/lib/labels";
 import { fmtDate } from "@/lib/format";
 import { deleteRecommendation, setRecommendationStatus } from "@/features/recommendations/actions";
 
@@ -30,7 +31,7 @@ export default async function RecommendationDetail({ params }: { params: Promise
   const supabase = await createClient();
   const { data: r } = await supabase
     .from("recommendations")
-    .select("*, responsible:employees!recommendations_organization_id_responsible_employee_id_fkey(full_name)")
+    .select("*, responsible:employees!recommendations_organization_id_responsible_employee_id_fkey(full_name), from_res:resources!recommendations_from_res_fk(id, code, name), to_res:resources!recommendations_to_res_fk(id, code, name)")
     .eq("organization_id", ctx.org.id)
     .eq("id", id)
     .maybeSingle();
@@ -79,6 +80,16 @@ export default async function RecommendationDetail({ params }: { params: Promise
             <p className="mb-3 whitespace-pre-line text-sm">{r.description}</p>
             <dl className="divide-y">
               <DetailRow label="Trạng thái"><StatusBadge map={recommendationStatus} value={r.status} showEn /></DetailRow>
+              <DetailRow label="Loại"><StatusBadge map={recommendationKind} value={r.kind} /></DetailRow>
+              {(r.from_res || r.to_res) && (
+                <DetailRow label="Tái cân bằng">
+                  {r.from_res ? <Link className="hover:underline" href={`/${slug}/resources/${r.from_res.id}`}>{r.from_res.name}</Link> : "—"} →{" "}
+                  {r.to_res ? <Link className="hover:underline" href={`/${slug}/resources/${r.to_res.id}`}>{r.to_res.name}</Link> : "—"}
+                </DetailRow>
+              )}
+              {r.expected_amount != null && (
+                <DetailRow label="Giá trị dự kiến"><Money value={r.expected_amount} basis={r.expected_amount_basis} /> <BasisBadge basis={r.expected_amount_basis} /></DetailRow>
+              )}
               <DetailRow label="Vì sao quan trọng">{r.rationale}</DetailRow>
               <DetailRow label="Lợi ích kỳ vọng">{r.expected_benefit}</DetailRow>
               <DetailRow label="Ưu tiên"><Badge tone={r.priority >= 4 ? "red" : "neutral"}>{r.priority}/5</Badge></DetailRow>

@@ -17,6 +17,9 @@ test("mobile: menu navigation and pages fit the screen", async ({ page }) => {
     ["resources", "Nguồn lực chiến lược"],
     ["evidence", "Thông tin & Bằng chứng"],
     ["decongestion", "Khơi thông & Tối ưu"],
+    ["market", "Thị trường & Cân bằng"],
+    ["timing", "Tích lũy & Thời điểm"],
+    ["data", "Dữ liệu kinh doanh"],
     ["decisions", "Quyết định"],
     ["overview", "Tổng quan"],
   ]) {

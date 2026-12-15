@@ -129,20 +129,21 @@ lh-economic-regulation/
 
 ### 4.4 Module → route → principle map
 
-| Sidebar (vi / en) | Route | Principle | Phase 1 state |
+| Sidebar (vi / en) | Route | Principle | State after Phase 2 |
 |---|---|---|---|
 | Tổng quan / Overview | `overview` | all | **Functional** (from stored records) |
-| Nguồn lực chiến lược / Strategic Resources | `resources` | 13 | **Functional**: registry, dependencies, graph, risks |
-| Tổ chức & Trách nhiệm / Organization & Accountability | `organization` | 14 | **Functional**: departments, employees, ownership |
-| Thị trường & Cân bằng / Market & Equilibrium | `market` | 15 | Honest "Chưa có dữ liệu" page explaining Phase 2 |
-| Tích lũy & Thời điểm / Accumulation & Timing | `timing` | 16 | Honest "Chưa có dữ liệu" page explaining Phase 2 |
-| Khơi thông & Tối ưu / Decongestion & Optimization | `decongestion` | 17 | **Functional**: improvement board over findings |
+| Nguồn lực chiến lược / Strategic Resources | `resources` | 13 | **Functional**: registry, dependencies, graph, risks, concentration panel, linked business data |
+| Tổ chức & Trách nhiệm / Organization & Accountability | `organization`, `organization/processes[/id]`, `organization/kpis` | 14 | **Functional**: departments, employees, processes + RACI, KPIs |
+| Thị trường & Cân bằng / Market & Equilibrium | `market` | 15 | **Functional**: stock, margin, turnover, equilibrium table, signals |
+| Tích lũy & Thời điểm / Accumulation & Timing | `timing` | 16 | **Functional**: DIO/DSO/DPO/CCC, working capital, aging, receivables, price trend |
+| Khơi thông & Tối ưu / Decongestion & Optimization | `decongestion`, `decongestion/{bottlenecks,signals,rebalancing}` | 17 | **Functional**: improvement board, bottleneck registry, data signals, rebalancing |
+| Dữ liệu kinh doanh / Business Data | `data/{transactions,inventory,products,suppliers,customers,warehouses,financials}` | source | **Functional**: master data, purchase/sale documents, inventory ledger, financial records |
 | Thông tin & Bằng chứng / Information & Evidence | `evidence` | chain | **Functional**: evidence register, documents, chain view |
 | Quyết định / Decisions | `decisions` | chain | **Functional**: decisions + outcomes |
 | Báo cáo / Reports | `reports` | — | Evidence register view only |
 | Cài đặt / Settings | `settings` | — | **Functional**: org profile, members |
 
-Phase-2 placeholder pages contain no action buttons, so nothing is decorative.
+Phase 2 code lives in `src/features/economic` (business data, signals, governance panels, charts) and `src/features/regulation` (bottlenecks, processes, RACI, KPIs). Metrics are computed in SQL functions (`working_capital`, `inventory_aging`, `product_margin`, `customer_margin`, `receivables`, `purchase_prices`, `concentration`, `economic_signals`) that run with the caller's rights, so RLS still applies. Shared display components (`BasisBadge`, `Money`, `MetricTile`) keep actual, estimate, forecast and demo values visually distinct everywhere.
 
 ---
 

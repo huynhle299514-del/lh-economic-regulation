@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org";
 import { loadOptions } from "@/lib/options";
 import { CodeLink, EmptyState, LevelDots, PageHeader, StatusBadge } from "@/components/common";
+import { ConcentrationPanel } from "@/features/economic/governance";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
@@ -67,6 +68,8 @@ export default async function ResourcesPage({ params, searchParams }: { params: 
           </>
         }
       />
+
+      <ConcentrationPanel slug={slug} orgId={ctx.org.id} demo={ctx.org.is_demo} />
 
       <form className="mb-4 grid gap-2 sm:grid-cols-[1fr_repeat(3,minmax(0,12rem))_auto_auto]" role="search">
         <div className="relative">

@@ -5,6 +5,9 @@ const TABS = [
   { key: "decongestion", vi: "Bảng cải tiến", en: "Improvement board" },
   { key: "findings", vi: "Phát hiện", en: "Findings" },
   { key: "recommendations", vi: "Khuyến nghị", en: "Recommendations" },
+  { key: "decongestion/bottlenecks", vi: "Điểm nghẽn", en: "Bottlenecks" },
+  { key: "decongestion/rebalancing", vi: "Tái cân bằng", en: "Rebalancing" },
+  { key: "decongestion/signals", vi: "Tín hiệu dữ liệu", en: "Data signals" },
 ];
 
 export function DecongestionTabs({ slug, active }: { slug: string; active: string }) {

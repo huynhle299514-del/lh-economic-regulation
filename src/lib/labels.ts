@@ -163,3 +163,90 @@ export function label(map: LabelMap, key: string | null | undefined): Label {
   if (!key) return { vi: "—", en: "" };
   return map[key] ?? { vi: key, en: key };
 }
+
+// ---------------------------------------------------------------------------
+// Phase 2: economic regulation
+// ---------------------------------------------------------------------------
+export const txnType: LabelMap = {
+  purchase: { vi: "Mua hàng", en: "Purchase" },
+  sale: { vi: "Bán hàng", en: "Sale" },
+};
+export const txnStatus: LabelMap = {
+  draft: { vi: "Nháp", en: "Draft", tone: "neutral" },
+  confirmed: { vi: "Đã ghi nhận", en: "Confirmed", tone: "green" },
+  cancelled: { vi: "Đã hủy", en: "Cancelled", tone: "red" },
+};
+export const segments: LabelMap = {
+  contractor: { vi: "Nhà thầu", en: "Contractor" },
+  retailer: { vi: "Cửa hàng / đại lý", en: "Retailer" },
+  developer: { vi: "Chủ đầu tư", en: "Developer" },
+  individual: { vi: "Khách lẻ", en: "Individual" },
+  other: { vi: "Khác", en: "Other" },
+};
+export const movementReason: LabelMap = {
+  opening: { vi: "Số dư đầu kỳ", en: "Opening" },
+  purchase: { vi: "Nhập mua", en: "Purchase" },
+  sale: { vi: "Xuất bán", en: "Sale" },
+  adjustment: { vi: "Điều chỉnh kiểm kê", en: "Adjustment" },
+  return: { vi: "Hàng trả lại", en: "Return" },
+};
+export const financialMetric: LabelMap = {
+  revenue: { vi: "Doanh thu", en: "Revenue" },
+  cogs: { vi: "Giá vốn hàng bán", en: "COGS" },
+  purchases: { vi: "Giá trị mua hàng", en: "Purchases" },
+  accounts_receivable: { vi: "Phải thu khách hàng", en: "Accounts receivable" },
+  accounts_payable: { vi: "Phải trả nhà cung cấp", en: "Accounts payable" },
+  inventory_value: { vi: "Giá trị tồn kho", en: "Inventory value" },
+  cash: { vi: "Tiền mặt và tiền gửi", en: "Cash" },
+  operating_expense: { vi: "Chi phí vận hành", en: "Operating expense" },
+};
+export const bottleneckArea: LabelMap = {
+  approval: { vi: "Phê duyệt", en: "Approval" },
+  capacity: { vi: "Công suất", en: "Capacity" },
+  information: { vi: "Thông tin", en: "Information" },
+  inventory: { vi: "Tồn kho", en: "Inventory" },
+  cash: { vi: "Dòng tiền", en: "Cash" },
+  people: { vi: "Con người", en: "People" },
+  process: { vi: "Quy trình", en: "Process" },
+  supplier: { vi: "Nhà cung cấp", en: "Supplier" },
+  customer: { vi: "Khách hàng", en: "Customer" },
+  other: { vi: "Khác", en: "Other" },
+};
+export const bottleneckStatus: LabelMap = {
+  open: { vi: "Đang nghẽn", en: "Open", tone: "red" },
+  monitoring: { vi: "Đang theo dõi", en: "Monitoring", tone: "amber" },
+  resolved: { vi: "Đã khơi thông", en: "Resolved", tone: "green" },
+};
+export const raci: LabelMap = {
+  R: { vi: "Thực hiện", en: "Responsible", tone: "blue" },
+  A: { vi: "Chịu trách nhiệm cuối", en: "Accountable", tone: "navy" },
+  C: { vi: "Được tham vấn", en: "Consulted", tone: "violet" },
+  I: { vi: "Được thông báo", en: "Informed", tone: "neutral" },
+};
+export const kpiDirection: LabelMap = {
+  higher_better: { vi: "Càng cao càng tốt", en: "Higher is better" },
+  lower_better: { vi: "Càng thấp càng tốt", en: "Lower is better" },
+};
+export const kpiFrequency: LabelMap = {
+  weekly: { vi: "Hằng tuần", en: "Weekly" },
+  monthly: { vi: "Hằng tháng", en: "Monthly" },
+  quarterly: { vi: "Hằng quý", en: "Quarterly" },
+};
+export const recommendationKind: LabelMap = {
+  general: { vi: "Chung", en: "General" },
+  rebalancing: { vi: "Tái cân bằng nguồn lực", en: "Resource rebalancing", tone: "violet" },
+  procurement_timing: { vi: "Thời điểm mua hàng", en: "Procurement timing", tone: "blue" },
+  collection: { vi: "Thu hồi công nợ", en: "Collection", tone: "amber" },
+  pricing: { vi: "Giá bán", en: "Pricing" },
+  process: { vi: "Quy trình", en: "Process" },
+};
+export const signalRule: LabelMap = {
+  shortage: { vi: "Thiếu hàng", en: "Shortage" },
+  slow_stock: { vi: "Tồn kho lâu", en: "Slow stock" },
+  supplier_concentration: { vi: "Phụ thuộc nhà cung cấp", en: "Supplier concentration" },
+  customer_concentration: { vi: "Tập trung doanh thu", en: "Customer concentration" },
+  overdue_receivable: { vi: "Công nợ quá hạn", en: "Overdue receivable" },
+  negative_margin: { vi: "Bán dưới giá vốn", en: "Negative margin" },
+  bottleneck: { vi: "Điểm nghẽn", en: "Bottleneck" },
+  kpi_off_target: { vi: "Chỉ số chưa đạt", en: "KPI off target" },
+};

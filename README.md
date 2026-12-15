@@ -3,7 +3,8 @@
 Vietnamese-first decision-support app for SMEs. It turns information into evidence-backed decisions:
 **Resource → Finding → Evidence → Recommendation → Decision → Outcome.**
 
-- Phase 1, Evidence Core: done (see `docs/IMPLEMENTATION_ROADMAP.md`).
+- Phase 1, Evidence Core: done.
+- Phase 2, Economic Regulation: done (business data, inventory ledger, margins, working capital and CCC, bottlenecks, signals, rebalancing, RACI, KPIs). Status and test evidence: `docs/IMPLEMENTATION_ROADMAP.md`.
 - Planning docs: `docs/PRODUCT_MASTER_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_DESIGN.md`, `docs/IMPLEMENTATION_ROADMAP.md`.
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Postgres, Auth, Storage, RLS) · Recharts · React Flow · Vitest · Playwright.
@@ -70,3 +71,7 @@ Playwright uses its bundled Chromium. To use an installed Chrome instead, set
 - A recommendation needs at least one finding; a decision beyond draft needs at least one piece of evidence.
 - Only owners, admins and consultants can verify, approve and delete. Editors can create and edit.
 - Missing data shows as "Chưa có dữ liệu" (not available), never as zero.
+- Economic metrics use only confirmed, actual purchase and sale documents. Estimates and forecasts are kept, labelled and reported separately.
+- Stock movements come from documents; only opening balances and stock-count adjustments are entered by hand.
+- A process or process step has exactly one Accountable person.
+- Data signals and bottlenecks enter the evidence chain as hypotheses with system evidence; a person must verify them.

@@ -137,3 +137,25 @@ Roughly 3–5 focused working weeks for one developer with AI assistance; steps 
 - Database tests: 15/15 pass (`pnpm test:db`): isolation, composite FKs, codes, every chain rule, role limits, full workflow, audit, demo seed.
 - Browser tests: 9/9 desktop + 1 mobile pass (`pnpm test:e2e`): signup and org creation, department/employee CRUD, resource CRUD and dependencies with graph, the full Resource → Finding → Evidence → Recommendation → Decision → Outcome chain, dashboard counts from stored records, navigation across all modules, delete protection, cross-user 404, demo-org separation, mobile menu with no sideways scrolling.
 - Deferred to later phases on purpose: `tasks`, Market & Timing modules (placeholders say so), inventory and receivables tiles (shown as "Chưa có dữ liệu").
+
+## Phase 2 status (2026-12-16): functional and verified
+
+**Built (all on the Phase 1 database, auth, design system and isolation; no Phase 1 rewrite):**
+
+- **Business data** (`/data`): products, suppliers, customers, warehouses, purchase and sale documents with lines, inventory ledger (opening balances and stock-count adjustments by hand; every other movement derived from confirmed actual documents), financial records (period figures with basis and source evidence).
+- **Strategic Resource Governance (13):** supplier and customer concentration panel on the resource registry; each resource shows the suppliers, customers and products linked to it.
+- **Incentive & Accountability (14):** processes and steps, RACI matrix with exactly one Accountable per process or step (enforced in the database), accountability load per person, KPIs with dated values marked actual or estimate.
+- **Market & Equilibrium (15):** stock value, revenue, gross margin, turnover, shortages, excess/idle stock (weeks of cover), purchase vs sales trend, product and customer margins.
+- **Accumulation & Timing (16):** DIO, DSO, DPO, CCC, net working capital, inventory aging (FIFO buckets), slow stock, receivables aging per customer, purchase price trend.
+- **Decongestion & Rebalancing (17):** bottleneck registry (queue size, delay, impact, basis), data signals (8 rules), rebalancing recommendations from a surplus resource to a shortage resource with an expected amount and its basis.
+- **Evidence Core link:** every signal and bottleneck becomes a *hypothesis* finding with a system-generated data evidence record in one click; the finding then follows the normal chain (verify → recommend → decide → outcome).
+- **Dashboard:** inventory imbalance and outstanding receivables tiles are live; signal alerts; money per stage on the flow card.
+- **Actual vs estimate:** metrics use only confirmed *actual* documents. Estimates and forecasts are stored, shown with their own badge and italic "~" amounts, and reported separately. Missing inputs show "Chưa có dữ liệu" with the reason, never 0. Demo figures are labelled.
+
+**Verification:**
+
+- Database tests 29/29 (`pnpm test:db`), including exact working-capital values, estimate exclusion, cancel reversal, FIFO aging, isolation, signal → finding idempotency, one-Accountable rule, demo seed.
+- Browser tests 21/21 (`pnpm test:e2e`): Phase 1 ×9 (unchanged, still green), Phase 2 workflow ×9 on a fresh organisation (empty-state honesty → master data → purchase/sale → ledger stock 150 at 12,000,000 → margin 20%, DIO 90 / DSO 90 / DPO 180 / CCC 0 → estimate excluded → shortage signal → finding with evidence → bottleneck → finding → rebalancing recommendation → RACI and KPI-off-target signal → live dashboard tiles), every Phase 2 page on the demo organisation, phone layout including the new pages.
+- `supabase db reset` applies all migrations from scratch.
+
+**Deferred on purpose (not built, nothing in the UI pretends otherwise):** CSV/Excel import, price-observation table (price trend is read from purchase lines), inventory snapshots, workflow runs (bottlenecks are registered and measured instead), knowledge records.

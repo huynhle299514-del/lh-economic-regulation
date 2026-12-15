@@ -377,3 +377,28 @@ Migrations in `supabase/migrations/`:
 | `20261215000600_demo_seed.sql` | `app.seed_demo(org)`: fictional Vietnamese SME, every row `data_origin='seed'`, only into `is_demo` orgs |
 
 Differences from the plan above: codes use Vietnamese prefixes (NL, TL, BC, PH, KN, QD, KQ); `tasks` and `status_transitions` are deferred; `organization_invitations` was added. Roles that may write: owner, admin, editor, consultant. Roles that may verify, approve and delete: owner, admin, consultant.
+
+## 14. As built in Phase 2 (2026-12-16)
+
+All changes are additive. Phase 1 tables, rules and tests are unchanged.
+
+| File | Contents |
+|---|---|
+| `20261216000100_economic_data.sql` | suppliers (NCC), customers (KH), products (SP), warehouses, transactions (MH purchase / BH sale) and transaction_lines, inventory_movements, financial_records, processes (QT), process_steps, responsibilities (RACI), kpis (CS) and kpi_values, bottlenecks (DN); new recommendation columns `kind`, `from_resource_id`, `to_resource_id`, `expected_amount`, `expected_amount_basis`; RLS and audit triggers |
+| `20261216000200_economic_metrics.sql` | `v_inventory_position`, `inventory_aging`, `working_capital`, `monthly_flows`, `product_margin`, `customer_margin`, `receivables`, `purchase_prices`, `concentration`, `economic_signals`, `create_finding_from_signal`; `dashboard_summary` extended with inventory imbalance, receivables, signal alerts and `economics` |
+| `20261216000300_demo_seed_economic.sql` | `app.seed_demo_economic(org)`: 2 warehouses, 6 suppliers, 7 customers, 10 products, ~6 months of simulated purchases and sales (fixed random seed), processes with RACI, KPIs, bottlenecks. Demo-only, `data_origin='seed'` |
+| `20261216000400_economic_rpc.sql` | `save_transaction` (header + lines in one atomic call), `create_finding_from_bottleneck` |
+
+**Key rules enforced in the database**
+
+- Every table carries `organization_id` with composite foreign keys, so a row can only point at rows of the same organisation.
+- `basis` (`actual | estimate | forecast`) on transactions, financial records, KPI values, bottleneck measurements and recommendation amounts.
+- `transactions.total_amount` and `cost_amount` are maintained from lines; line `amount` and `cost_amount` are generated columns.
+- Inventory movements for documents are written only by `app.sync_txn` when a document is *confirmed* and *actual*; cancelling, deleting or changing basis removes them. Users can insert only `opening`, `adjustment` and `return` movements, and cannot edit derived ones (RLS).
+- Sale cost = moving average cost at the sale date (`app.avg_cost`), falling back to the last receipt cost, then the product's standard cost.
+- Metrics read only confirmed actual documents. `working_capital` falls back to `financial_records` when there are no documents, and reports which source and basis it used. Estimates are returned separately. Any figure that cannot be computed is `null` with a reason code.
+- `responsibilities_one_a_uidx`: one Accountable per process or per step.
+- A rebalancing recommendation needs two different resources (`recommendations_rebalance_chk`); an amount needs its basis (`recommendations_amount_basis_chk`).
+- Signals (`economic_signals`) are computed on read, keyed by a stable `signal_key`. `create_finding_from_signal` is idempotent: it creates one data evidence record (`data_origin='system'`, `data_ref.signal_key`) and one *hypothesis* finding, and links the resource or bottleneck.
+
+**Signal rules:** shortage (stock at or below reorder point), slow stock (> 90 days), supplier concentration (one supplier ≥ 70% of a category that is ≥ 20% of purchases), customer concentration (≥ 30% of revenue), overdue receivable (> 30 days), negative margin, bottleneck (severity ≥ 4, not yet a finding), KPI off target (> 10%).

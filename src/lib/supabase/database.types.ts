@@ -1335,6 +1335,9 @@ isOneToOne: false
               "amount": number,"code": string,"kind": string,"name": string,"party_id": string,"resource_id": string,"scope": string,"scope_share_of_total": number,"scope_total": number,"share": number
             }[]
                            },
+"create_finding_from_bottleneck":
+{ Args: { "p_bottleneck": string,"p_org": string }; Returns: string
+                           },
 "create_finding_from_signal":
 { Args: { "p_org": string,"p_signal_key": string }; Returns: string
                            },
@@ -1416,6 +1419,9 @@ isOneToOne: false
                            },
 "save_recommendation":
 { Args: { "p": Json,"p_finding_ids": (string)[],"p_id": string,"p_org": string }; Returns: string
+                           },
+"save_transaction":
+{ Args: { "p": Json,"p_id": string,"p_lines": Json,"p_org": string }; Returns: string
                            },
 "working_capital":
 { Args: { "p_as_of"?: string,"p_days"?: number,"p_org": string }; Returns: Json

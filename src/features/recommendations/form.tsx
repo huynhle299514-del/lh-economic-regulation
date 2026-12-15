@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { ActionForm, LinkPicker, SelectField, SubmitButton, TextField, type PickOption } from "@/components/forms";
 import { Button } from "@/components/ui/button";
-import { effort, levels, recommendationStatus } from "@/lib/labels";
+import { basis, effort, levels, recommendationKind, recommendationStatus } from "@/lib/labels";
+import { fmtNumber } from "@/lib/format";
 import type { Tables } from "@/lib/supabase/database.types";
 import { saveRecommendation } from "./actions";
 
@@ -14,6 +15,8 @@ export function RecommendationForm({
   employees,
   findings,
   selectedFindings,
+  resources = [],
+  defaultKind,
 }: {
   orgId: string;
   slug: string;
@@ -21,6 +24,8 @@ export function RecommendationForm({
   employees: { value: string; label: string }[];
   findings: PickOption[];
   selectedFindings: string[];
+  resources?: { value: string; label: string }[];
+  defaultKind?: string;
 }) {
   return (
     <ActionForm action={saveRecommendation} refresh={false}>
@@ -46,6 +51,27 @@ export function RecommendationForm({
         <TextField name="due_date" label="Hạn" type="date" defaultValue={rec?.due_date} />
         <SelectField name="status" label="Trạng thái" required options={Object.entries(recommendationStatus).map(([k, v]) => ({ value: k, label: v.vi }))} defaultValue={rec?.status ?? "proposed"} />
       </div>
+      <fieldset className="grid gap-4 rounded-md border p-3 md:grid-cols-2">
+        <legend className="px-1 text-sm font-medium">Loại khuyến nghị và tái cân bằng nguồn lực</legend>
+        <SelectField
+          name="kind"
+          label="Loại"
+          required
+          options={Object.entries(recommendationKind).map(([k, v]) => ({ value: k, label: v.vi }))}
+          defaultValue={rec?.kind ?? defaultKind ?? "general"}
+          className="md:col-span-2"
+        />
+        <SelectField name="from_resource_id" label="Chuyển nguồn lực từ (đang ứ đọng)" options={resources} defaultValue={rec?.from_resource_id} emptyLabel="— Không áp dụng —" />
+        <SelectField name="to_resource_id" label="Sang (nơi đang thiếu)" options={resources} defaultValue={rec?.to_resource_id} emptyLabel="— Không áp dụng —" />
+        <TextField name="expected_amount" label="Giá trị dự kiến chuyển / giải phóng (VND)" defaultValue={rec?.expected_amount != null ? fmtNumber(rec.expected_amount) : ""} />
+        <SelectField
+          name="expected_amount_basis"
+          label="Giá trị này là"
+          options={Object.entries(basis).map(([k, v]) => ({ value: k, label: v.vi }))}
+          defaultValue={rec?.expected_amount_basis}
+          emptyLabel="— Không có số tiền —"
+        />
+      </fieldset>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" asChild>
           <Link href={rec ? `/${slug}/recommendations/${rec.id}` : `/${slug}/recommendations`}>Hủy</Link>

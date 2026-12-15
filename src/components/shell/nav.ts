@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Database,
   Boxes,
   FileSearch,
   FileText,
@@ -30,6 +31,7 @@ export const NAV: NavItem[] = [
     match: ["findings", "recommendations"],
   },
   { href: "evidence", vi: "Thông tin & Bằng chứng", en: "Information & Evidence", icon: FileSearch, match: ["documents"] },
+  { href: "data", vi: "Dữ liệu kinh doanh", en: "Business Data", icon: Database },
   { href: "decisions", vi: "Quyết định", en: "Decisions", icon: Gavel },
   { href: "reports", vi: "Báo cáo", en: "Reports", icon: FileText },
   { href: "settings", vi: "Cài đặt", en: "Settings", icon: Settings },

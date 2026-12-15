@@ -11,12 +11,14 @@ import { principles, recommendationStatus } from "@/lib/labels";
 import { fmtDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { HistoryChart } from "@/features/dashboard/history-chart";
+import { fmtMillions } from "@/components/economic";
+import type { WorkingCapital } from "@/features/economic/data";
 
 export const metadata: Metadata = { title: "Tổng quan" };
 
 type Summary = {
   totals: Record<string, number | null>;
-  alerts: { type: string; severity: number; ref_id: string; ref_type: string; subject: string; n: number }[];
+  alerts: { type: string; severity: number; ref_id: string; ref_type: string; subject: string; n: number; finding_id?: string | null }[];
   actions: {
     id: string; code: string; title: string; rationale: string | null; expected_benefit: string | null; priority: number;
     status: string; responsible: string | null; finding_count: number; evidence_count: number; verified_evidence_count: number;
@@ -27,6 +29,7 @@ type Summary = {
   principles: { principle: number; count: number }[];
   board: Record<string, number>;
   generated_at: string;
+  economics: WorkingCapital;
 };
 
 const ALERT_TEXT: Record<string, (a: Summary["alerts"][number]) => string> = {
@@ -38,6 +41,18 @@ const ALERT_TEXT: Record<string, (a: Summary["alerts"][number]) => string> = {
   recommendation_without_decision: (a) => `Khuyến nghị ưu tiên cao chưa có quyết định (${a.n} ngày)`,
 };
 const REF_PATH: Record<string, string> = { resource: "resources", finding: "findings", recommendation: "recommendations" };
+const alertHref = (slug: string, a: Summary["alerts"][number]) =>
+  a.ref_type === "signal"
+    ? a.finding_id
+      ? `/${slug}/findings/${a.finding_id}`
+      : `/${slug}/decongestion/signals#${a.ref_id}`
+    : `/${slug}/${REF_PATH[a.ref_type]}/${a.ref_id}`;
+const FLOW_MONEY: Record<string, { vi: string; key: keyof WorkingCapital }> = {
+  input: { vi: "Mua vào", key: "purchases" },
+  operations: { vi: "Đang tồn kho", key: "inventory_value" },
+  distribution: { vi: "Bán ra", key: "revenue" },
+  cash: { vi: "Chờ thu", key: "receivables" },
+};
 const STAGES: Record<string, { vi: string; en: string }> = {
   input: { vi: "Nguồn lực", en: "Resources" },
   operations: { vi: "Vận hành", en: "Operations" },
@@ -55,12 +70,13 @@ export default async function Overview({ params }: { params: Promise<{ org: stri
   const t = s.totals;
   const empty = !t.resources && !t.evidence && !t.open_issues;
 
-  const tiles: { key: string; vi: string; en: string; href?: string; value: number | null; tone?: "warn" | "good"; hint: string }[] = [
+  const w = s.economics;
+  const tiles: { key: string; vi: string; en: string; href?: string; value: number | string | null; tone?: "warn" | "good"; hint: string }[] = [
     { key: "resources", vi: "Tổng nguồn lực", en: "Total resources", href: "resources", value: t.resources, hint: "Nguồn lực đang được đăng ký" },
     { key: "critical_dependencies", vi: "Phụ thuộc trọng yếu", en: "Critical dependencies", href: "resources/graph", value: t.critical_dependencies, tone: t.critical_dependencies ? "warn" : undefined, hint: "Quan trọng và phụ thuộc cao, hoặc là điểm lỗi đơn" },
     { key: "bottlenecks", vi: "Điểm nghẽn vận hành", en: "Operational bottlenecks", href: "findings?kind=bottleneck", value: t.bottlenecks, tone: t.bottlenecks ? "warn" : undefined, hint: "Điểm nghẽn và chậm trễ quy trình chưa xử lý xong" },
-    { key: "inventory_imbalance", vi: "Mất cân đối tồn kho", en: "Inventory imbalance", value: t.inventory_imbalance, hint: "Cần dữ liệu tồn kho (Giai đoạn 2)" },
-    { key: "outstanding_receivables", vi: "Công nợ phải thu", en: "Outstanding receivables", value: t.outstanding_receivables, hint: "Cần dữ liệu bán hàng và thu tiền (Giai đoạn 2)" },
+    { key: "inventory_imbalance", vi: "Mất cân đối tồn kho", en: "Inventory imbalance", href: "market", value: t.inventory_imbalance, tone: t.inventory_imbalance ? "warn" : "good", hint: t.inventory_imbalance === null ? "Cần dữ liệu tồn kho: nhập số dư đầu kỳ hoặc phiếu mua hàng" : "Mặt hàng thiếu hoặc tồn trên 90 ngày" },
+    { key: "outstanding_receivables", vi: "Công nợ phải thu", en: "Outstanding receivables", href: "timing", value: t.outstanding_receivables === null ? null : fmtMillions(t.outstanding_receivables), tone: w?.receivables_overdue ? "warn" : undefined, hint: t.outstanding_receivables === null ? "Cần dữ liệu bán hàng và thu tiền" : w?.receivables_overdue ? `Quá hạn ${fmtMillions(w.receivables_overdue)}` : "Không có khoản quá hạn" },
     { key: "open_issues", vi: "Vấn đề đang mở", en: "Open issues", href: "decongestion", value: t.open_issues, tone: t.open_issues ? "warn" : "good", hint: "Phát hiện chưa được kiểm chứng hoặc đóng" },
   ];
 
@@ -119,7 +135,7 @@ export default async function Overview({ params }: { params: Promise<{ org: stri
         <Card>
           <CardHeader>
             <CardTitle id="flow">Dòng nguồn lực <span className="font-normal text-muted-foreground">· Resource Flow</span></CardTitle>
-            <CardDescription>Số nguồn lực đã đăng ký ở từng khâu. Giá trị tiền tệ của dòng chảy sẽ có khi nhập dữ liệu mua, bán và thu tiền (Giai đoạn 2).</CardDescription>
+            <CardDescription>Số nguồn lực đã đăng ký ở từng khâu, và giá trị tiền đang nằm ở mỗi khâu theo sổ mua bán ({w?.source ? `${w.days} ngày gần nhất` : "chưa có dữ liệu"}).</CardDescription>
           </CardHeader>
           <CardContent>
             <ol className="grid gap-2 sm:grid-cols-4">
@@ -128,6 +144,11 @@ export default async function Overview({ params }: { params: Promise<{ org: stri
                   <p className="text-xs text-muted-foreground">{i + 1}. {STAGES[f.stage].vi} <span className="opacity-60">{STAGES[f.stage].en}</span></p>
                   <p className="text-xl font-semibold tabular-nums">{f.count}</p>
                   <p className="text-[11px] text-muted-foreground">nguồn lực</p>
+                  {FLOW_MONEY[f.stage] && w?.source && (
+                    <p className="mt-1 text-xs">
+                      {FLOW_MONEY[f.stage].vi}: <b className="tabular-nums">{fmtMillions(w[FLOW_MONEY[f.stage].key] as number | null)}</b>
+                    </p>
+                  )}
                   {i < s.flow.length - 1 && <ArrowRight className="absolute -right-3.5 top-1/2 z-10 hidden size-5 -translate-y-1/2 rounded-full bg-background text-muted-foreground sm:block" />}
                 </li>
               ))}
@@ -149,7 +170,7 @@ export default async function Overview({ params }: { params: Promise<{ org: stri
             {s.alerts.map((a, i) => (
               <Link
                 key={i}
-                href={`/${slug}/${REF_PATH[a.ref_type]}/${a.ref_id}`}
+                href={alertHref(slug, a)}
                 className={cn(
                   "flex items-start gap-2 rounded-md border p-2.5 text-sm hover:bg-muted/40",
                   a.severity >= 5 ? "border-red-200 bg-red-50/50" : a.severity >= 4 ? "border-amber-200 bg-amber-50/50" : "",
@@ -157,8 +178,10 @@ export default async function Overview({ params }: { params: Promise<{ org: stri
               >
                 <AlertTriangle className={cn("mt-0.5 size-4 shrink-0", a.severity >= 5 ? "text-destructive" : "text-warn")} />
                 <span>
-                  <span className="block">{ALERT_TEXT[a.type]?.(a) ?? a.type}</span>
-                  <span className="text-xs text-muted-foreground">{a.subject}</span>
+                  <span className="block">{a.ref_type === "signal" ? a.subject : ALERT_TEXT[a.type]?.(a) ?? a.type}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {a.ref_type === "signal" ? (a.finding_id ? "Đã ghi nhận thành phát hiện" : "Tín hiệu từ dữ liệu mua bán, kho và công nợ · chưa ghi nhận") : a.subject}
+                  </span>
                 </span>
               </Link>
             ))}

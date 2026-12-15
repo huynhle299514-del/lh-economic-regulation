@@ -13,6 +13,7 @@ import { ConfirmAction, InlineAction } from "@/components/forms";
 import { employmentStatus, principles } from "@/lib/labels";
 import { DepartmentDialog, EmployeeDialog } from "@/features/organization/forms";
 import { deleteDepartment, deleteEmployee, registerEmployeeAsResource } from "@/features/organization/actions";
+import { OrganizationTabs } from "@/features/regulation/org-tabs";
 
 export const metadata: Metadata = { title: "Tổ chức & Trách nhiệm" };
 
@@ -54,11 +55,13 @@ export default async function OrganizationPage({ params }: { params: Promise<{ o
         en="Organization & Accountability"
         description={
           <>
-            <span className="font-medium">Nguyên lý {p.code} · {p.han}.</span> {p.question} Giai đoạn 1 gồm phòng ban, nhân sự và trách nhiệm
-            với nguồn lực; ma trận RACI và theo dõi quy trình sẽ có ở Giai đoạn 2.
+            <span className="font-medium">Nguyên lý {p.code} · {p.han}.</span> {p.question} Ai phụ trách nguồn lực nào, ai chịu trách nhiệm
+            quy trình nào, và quy trình có đạt chỉ số không. Hệ thống đo kết quả quy trình, không theo dõi cá nhân.
           </>
         }
       />
+
+      <OrganizationTabs slug={slug} />
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
