@@ -1,0 +1,132 @@
+# LH Economic Regulation System — Implementation Roadmap
+
+> **Status:** Proposed (v1.0, 2026-12-15) · **Phase 1 awaiting owner approval — no application code has been written.**
+> **Derives from:** PRODUCT_MASTER_SPEC.md §10 · ARCHITECTURE.md · DATABASE_DESIGN.md
+
+---
+
+## 0. Before Phase 1 starts (owner inputs)
+
+| # | Needed | Default if owner has no preference |
+|---|---|---|
+| Q1 | GitHub repository for the code | New private repo `lh-economic-regulation` in the owner's account |
+| Q2 | Hosted Supabase project now, or local only | Local Supabase (Docker) during Phase 1; owner creates a free hosted project for the first deploy |
+| Q3 | Confirm evidence strictness (spec §11 I-3) and Module 2 placement (I-7) | As proposed |
+| Q4 | Hosting for commercial use | Decide before Phase 3; Phase 1 demo can run on any free tier |
+
+---
+
+## Phase 1 — Foundation (MVP)
+
+**Goal:** a working application with a coherent data model; the evidence chain works end to end on real stored records.
+
+### 1.1 In scope
+
+| Area | What the user can do |
+|---|---|
+| **Authentication** | Sign up, sign in (email + password, magic link), sign out, reset password. Supabase Auth. |
+| **Organization management** | Create an organization (becomes owner), switch between organizations, edit profile (name, industry, size), list members, invite a member by email with a role (owner/admin/editor/viewer). Demo org available, clearly labelled. |
+| **App shell** | Vietnamese-first layout with all 10 sidebar items, org switcher, demo banner, vi/en toggle, responsive (desktop + mobile). |
+| **Overview dashboard** | Business Health tiles (Section 8 of DATABASE_DESIGN), Critical Alerts from rules over stored records, top Recommended Actions with evidence counts, Resource Flow diagram showing counts per stage that exist today (others "Chưa có dữ liệu"), simple history chart once data exists. Phase-2 metrics show "Chưa có dữ liệu (Not available)". |
+| **Strategic Resources (M1)** | Resource Registry CRUD with all spec fields; filters by category/department/status/level; register dependencies between resources; **interactive dependency graph**; per-resource risk view (risk findings + evidence). |
+| **Organization & Accountability (M2, partial)** | Department Registry CRUD (tree), Employee list CRUD (minimal fields), mark an employee as critical personnel (creates linked resource), resource ownership. |
+| **Information & Evidence** | Evidence Registry CRUD with auto Evidence ID, source type, file upload (private, org-isolated) or external link or data reference, related resources, verification workflow (unverified → verified/disputed) restricted to owner/admin. Documents list (uploaded files/links). |
+| **Findings** | Create/update findings with kind, assertion type (Fact / Hypothesis / Interpretation badge), severity, affected resources, responsible person; link/unlink evidence; chain rules enforced. |
+| **Decongestion & Optimization (M5, board)** | Improvement board: Detected → Analyzed → Approved → In Progress → Verified → Closed, drag or button moves, blocked moves explain why (e.g. "Cần ít nhất 1 bằng chứng"). |
+| **Recommendations** | Create from a finding (or select ≥1 findings), priority, expected benefit, responsible person, status. |
+| **Decisions (basic)** | Create decision with description, expected impact, risk, owner, date, status; link supporting evidence and optional recommendations; record an outcome (expected vs actual, variance, lessons learned). |
+| **Evidence chain panel** | On any finding/recommendation/decision: see upstream evidence and downstream items. |
+| **Market & Equilibrium / Accumulation & Timing** | Navigable pages explaining what will appear and showing "Chưa có dữ liệu" — no action buttons. |
+| **Reports** | On-screen Evidence Register (all evidence with linked findings) — printable via browser. |
+| **Audit log** | Recorded for every write; owners/admins can view a simple activity list in Settings. |
+| **Demo data** | Seeded fictional Vietnamese SME: *"Công ty TNHH Thương mại Vật liệu An Phát (Dữ liệu mẫu)"* — building-materials distributor, ~6 departments, ~20 employees, ~30 resources, ~25 dependencies, ~20 evidence, ~12 findings across all five principles, ~8 recommendations, ~4 decisions, 2 outcomes. Fictional names; every view shows the demo banner. |
+
+### 1.2 Explicitly out of scope for Phase 1
+Inventory/transactions/prices/financial metrics (Phase 2) · RACI, workflow runs, KPIs (Phase 2) · leads, service packages, projects, audit workspace, generated Diagnostic Reports, client portal (Phase 3) · any external integration, AI, duplicate detection (Phase 4) · OAuth sign-in · email notifications beyond Supabase invite/reset emails.
+
+### 1.3 Build sequence (each step ends in a runnable state)
+
+| Step | Work | Done when |
+|---|---|---|
+| 1 | Scaffold: Next.js + TS strict + Tailwind v4 + shadcn/ui + next-intl + Supabase local; lint/format; CI (lint, typecheck, unit, DB tests) | `pnpm dev` shows a page; CI green |
+| 2 | Migrations: tenancy, helper functions, RLS, audit trigger, counters | DB tests prove user A cannot read/write org B |
+| 3 | Migrations: departments, employees, resources, dependencies, documents, evidence, findings, recommendations, decisions, outcomes, tasks, link tables, chain triggers, views | DB tests for every chain rule pass |
+| 4 | Auth pages + onboarding (create organization) + org switcher + app shell + i18n | New user can sign up and land in their new org |
+| 5 | Resources + departments + employees CRUD; dependency editor + graph | Acceptance: register resources and dependencies |
+| 6 | Evidence registry + uploads + verification | Evidence with file stored under org path |
+| 7 | Findings + board + evidence linking; recommendations | Acceptance: finding↔evidence, recommendation↔finding |
+| 8 | Decisions + outcomes + chain panel | Acceptance: decision↔evidence |
+| 9 | Dashboard (tiles, alerts, actions, history) + placeholder modules + evidence register report | Dashboard numbers match DB counts |
+| 10 | Demo seed, settings (members, invite, activity log) | Demo org browsable with banner |
+| 11 | Playwright E2E for all acceptance criteria, mobile viewport pass, empty/validation states pass | All tests green |
+| 12 | README: local setup, env vars, seeding, deploy to Supabase + Vercel | A fresh machine can run it from README |
+
+### 1.4 Phase 1 acceptance (from spec §10.2, each mapped to a test)
+
+| Criterion | Verified by |
+|---|---|
+| Create an organization | E2E: sign up → onboarding → org visible |
+| Register resources | E2E: create/edit/archive resource |
+| Register critical dependencies | E2E: add dependency; graph shows edge |
+| Create/update findings | E2E |
+| Finding ↔ evidence | E2E + DB test (cannot leave Detected without evidence) |
+| Recommendation ↔ finding | E2E + DB test (cannot create without finding) |
+| Decision ↔ evidence | E2E + DB test |
+| Dashboard reflects stored records | E2E compares tiles with created counts |
+| Client data isolated | DB tests (RLS + composite FK) + E2E with two users/orgs |
+| Navigate five modules | E2E nav test |
+| Desktop + mobile | Playwright at 1440px and 390px |
+| No decorative buttons | Review checklist; every button has a handler test or is absent |
+| Empty states & validation | Component tests + E2E on empty org |
+
+### 1.5 Rough effort
+Roughly 3–5 focused working weeks for one developer with AI assistance; steps 2–3 (schema + RLS + chain rules) are the critical path and the part not to rush.
+
+---
+
+## Phase 2 — Economic Regulation
+
+**Goal:** make resource circulation visible.
+
+- **Data:** suppliers, customers, products, warehouses (all linkable as resources), transactions + lines, inventory movements + snapshots, price observations, financial records; processes, process steps, responsibilities (RACI), workflow runs, KPIs; knowledge records.
+- **Data entry:** forms + **CSV/Excel import** with mapping and preview (the realistic SME path; Minimum Friction). Imported rows get `data_origin = import`.
+- **Module 3:** inventory overview, by-category, slow/fast movers, shortages, purchasing and sales trends, gross margin, turnover; filters (period, department, product, warehouse, supplier, customer).
+- **Module 4:** inventory aging, working capital, DIO/DSO/DPO/CCC, capital locked in inventory, procurement timing, price history, procure→stock→sale→receivable→cash timeline. Actual vs estimate visually distinct.
+- **Module 5:** bottleneck and process-delay analysis from workflow runs; department imbalance; rule-based detectors that create **draft findings** (`data_origin = 'system'`, `assertion_type = 'hypothesis'`) with the triggering data attached as evidence.
+- **Module 2 complete:** RACI matrix, workflow monitoring, accountability tracking, KPIs — framed as process transparency, not surveillance (no per-person activity tracking, no screen/time monitoring).
+- **Dashboard:** inventory imbalance and receivables tiles become live; supplier/customer concentration alerts.
+- **Schema impact:** additive only (new tables, new views, `resource_id` links).
+
+## Phase 3 — LH Consulting Operations
+
+**Goal:** turn the platform into LH Services' operating environment.
+
+- LH org (`kind = consultancy`), Consultant Mode navigation (Leads & Clients, Service Packages, Projects, Audit Workspace).
+- Lead → client conversion creates the client organization + relationship + time-boxed consultant memberships.
+- Five service packages catalogue with deliverable templates.
+- Projects in the client tenant; stages Discovery → Diagnosis → Architecture → Implementation → Verification → Handover; budget, timeline, deliverables.
+- **Audit Workspace** for the 1–2 week Business Information Audit: the 10-step checklist, digital asset inventory (documents/resources), meetings and interview notes, evidence capture, analysis board.
+- **Diagnostic Report generation** (5 chapters) as versioned snapshots; export to PDF; every recommendation traceable to findings.
+- **Client portal / Business Owner Mode:** plain-Vietnamese dashboard answering the five questions; read-only on diagnostics unless granted; visibility flags.
+- **Handover:** closing a project revokes consultant memberships and integrations in one step; access events logged.
+- **Schema impact:** new tables + nullable `project_id` / `visibility` columns.
+
+## Phase 4 — Intelligence
+
+**Goal:** AI-enabled Business Operating System.
+
+- Real adapters: Google Drive, Google Sheets, Notion (OAuth, read-only scopes, client-approved), with honest connection status.
+- Ingestion pipeline: source records → normalization → documents/transactions/knowledge.
+- AI-assisted classification of documents and resources; duplicate detection (hash + embeddings); outdated-document detection (validity dates, review age).
+- Evidence-assisted analysis and recommendation generation — always as **suggestions** requiring human acceptance, labelled as hypotheses, citing source evidence.
+- Historical comparisons and period-over-period views; outcome verification (expected vs actual, with evidence).
+- **Schema impact:** new tables (integrations, source_records, processing_jobs, ai_suggestions, embeddings, duplicate_candidates); pgvector extension.
+
+---
+
+## Cross-phase quality gates
+- Every migration ships with RLS policies, audit trigger and an isolation test (DATABASE_DESIGN §9).
+- No metric shows a number without data; "Chưa có dữ liệu" otherwise.
+- No feature claims an integration is connected unless a real credential passed a health check.
+- Demo orgs are the only place demo data exists.
+- Vietnamese copy reviewed by the owner before each phase release.
