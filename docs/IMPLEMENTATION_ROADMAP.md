@@ -159,3 +159,29 @@ Roughly 3–5 focused working weeks for one developer with AI assistance; steps 
 - `supabase db reset` applies all migrations from scratch.
 
 **Deferred on purpose (not built, nothing in the UI pretends otherwise):** CSV/Excel import, price-observation table (price trend is read from purchase lines), inventory snapshots, workflow runs (bottlenecks are registered and measured instead), knowledge records.
+
+## Phase 3 status (2026-12-17): functional and verified
+
+**Built (on the Phase 1–2 database, auth, design system and isolation; existing modules unchanged except for optional project links):**
+
+- **LH workspace** (`organizations.kind = 'consultancy'`, created from onboarding: "Tạo không gian tư vấn"). Consultant Mode navigation and a **Command Center** overview (pipeline, active projects by stage, deliverables due, overdue tasks, audits in progress).
+- **Lead management** (`leads`, LD-codes): pipeline Mới → Đã liên hệ → Khảo sát → Đề xuất → Thắng/Thua, source, interest package, next step. **Convert** creates a separate client organization, the `clients` relationship row, a 60-day consultant grant and an owner invitation.
+- **Client management** (`clients`, KTV-codes): client list, profile, projects, invite the business owner.
+- **Service packages**: the five LH packages (BIA, IMS, KPS, EDS, AIBOS) are seeded per LH workspace and fully configurable (name, description, duration, audit flag, active, deliverable templates as "Title | stage" lines). No prices are invented.
+- **Consulting projects** (DA-codes) live in the client tenant: stage flow Khám phá → Chẩn đoán → Kiến trúc → Triển khai → Kiểm chứng → Bàn giao, budget, timeline, lead consultant, team (time-boxed consultant memberships), diagnostic-edit grants for client staff.
+- **Audit Workspace**: the 10-step Business Information Audit checklist per project, meetings and interview notes (BB-codes) that can be turned into evidence in one click, and an LH-wide audit list.
+- **Project tasks** (NV-codes) with assignee, due date, status and overdue flags.
+- **Client deliverables** generated from the package template; submitted → accepted by the client owner/admin, or waived.
+- **Evidence chain per project**: findings, evidence, recommendations, decisions, outcomes and documents carry an optional `project_id`; consultants link existing records from the project "Hồ sơ" tab, and findings, evidence and recommendations have **visibility** (client / internal).
+- **Diagnostic reports** (CD-codes): generated as a frozen 5-chapter snapshot (overview, resources, findings with evidence, recommendations traced to findings, decisions/outcomes) in versions; publishing supersedes the previous version, makes every cited record client-visible and submits the "Báo cáo chẩn đoán" deliverable. Print/PDF via the browser.
+- **Client portal / Business Owner Mode** (`portal`): the five owner questions, engagements and stages, deliverables to accept, published reports, and the consultant access log.
+- **Handover**: one step, only when every deliverable is accepted or waived; closes the project, revokes all consultant memberships of that project, logs `access_events`, and the client keeps all data.
+- **Role-based access**: LH owner/admin/consultant see the LH workspace; consultants see a client only through an unexpired project membership; client users never see LH leads, clients or other clients; internal records are hidden from client users by RLS; every consultant page view in a client tenant is logged.
+
+**Verification:**
+
+- Database tests 41/41 (`pnpm test:db`), Phase 3 ×12: package seeding, lead conversion, project setup from templates, cross-tenant isolation (client ↔ LH ↔ other client), internal visibility, diagnostic-edit grant, report freeze, publish, deliverable acceptance by the owner only, handover preconditions, revocation, membership expiry.
+- Browser tests 28/28 (`pnpm test:e2e`): Phase 1 ×9, Phase 2 ×10, Phase 3 ×8 (two users in two browsers: LH consultant and client owner; lead → client → BIA project → audit and meeting evidence → linked findings and recommendations → tasks → report generated and published → owner joins, sees the engagement and accepts → handover revokes the consultant, the owner keeps everything), phone layout. One run after a fresh `db reset` timed out once on a cold page compile; three runs since passed.
+- `supabase db reset` applies all migrations from scratch.
+
+**Deferred on purpose:** linking an existing client organization to a new LH client (conversion always creates a new one), LH demo data, revoking integrations at handover (integrations arrive in Phase 4), server-side PDF rendering.

@@ -7,6 +7,8 @@ const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth"];
 // signed-out visitors to /login. Authorization itself is enforced by
 // Postgres RLS, not here.
 export async function proxy(request: NextRequest) {
+  // lets server components log which page an LH consultant opened (access trail)
+  request.headers.set("x-pathname", request.nextUrl.pathname);
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

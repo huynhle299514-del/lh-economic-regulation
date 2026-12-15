@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Archive, ArchiveRestore, ArrowLeft, Download, Pencil, ShieldCheck, ShieldQuestion, ShieldX, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org";
+import { ProjectTag } from "@/features/consulting/project-tag";
 import { CodeLink, DetailRow, PageHeader, StatusBadge } from "@/components/common";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ export default async function EvidenceDetail({ params }: { params: Promise<{ org
     .eq("id", id)
     .maybeSingle();
   if (!e) notFound();
+  const canWrite = ctx.canWrite && (!e.project_id || ctx.canEditDiagnostics);
   const [res, fnd, dec, verifier] = await Promise.all([
     supabase.from("evidence_resources").select("resource:resources(id, code, name)").eq("evidence_id", id),
     supabase
@@ -50,7 +52,7 @@ export default async function EvidenceDetail({ params }: { params: Promise<{ org
         en={e.code}
         description={e.description ?? undefined}
         actions={
-          ctx.canWrite && (
+          canWrite && (
             <>
               <Button variant="outline" size="sm" asChild>
                 <Link href={`/${slug}/evidence/${e.id}/edit`}><Pencil /> Sửa</Link>
@@ -73,6 +75,7 @@ export default async function EvidenceDetail({ params }: { params: Promise<{ org
           )
         }
       />
+      <ProjectTag ctx={ctx} projectId={e.project_id} visibility={e.visibility} />
       {archived && <p className="mb-4 rounded-md border bg-muted px-3 py-2 text-sm">Đã lưu trữ ngày {fmtDateTime(e.archived_at)}. Bằng chứng lưu trữ không được tính khi kiểm tra chuỗi bằng chứng.</p>}
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -164,7 +167,7 @@ export default async function EvidenceDetail({ params }: { params: Promise<{ org
                 <CardTitle>Phát hiện được hỗ trợ</CardTitle>
                 <CardDescription>Evidence → Finding → Recommendation</CardDescription>
               </div>
-              {ctx.canWrite && (
+              {canWrite && (
                 <Button size="sm" variant="outline" asChild>
                   <Link href={`/${slug}/findings/new?evidence=${e.id}`}>Ghi nhận phát hiện từ bằng chứng này</Link>
                 </Button>

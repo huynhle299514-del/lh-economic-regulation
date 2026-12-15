@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Gavel, Pencil, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org";
+import { ProjectTag } from "@/features/consulting/project-tag";
 import { CodeLink, DetailRow, PageHeader, StatusBadge } from "@/components/common";
 import { BasisBadge, Money } from "@/components/economic";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,6 +37,7 @@ export default async function RecommendationDetail({ params }: { params: Promise
     .eq("id", id)
     .maybeSingle();
   if (!r) notFound();
+  const canWrite = ctx.canWrite && (!r.project_id || ctx.canEditDiagnostics);
   const [fnd, dec] = await Promise.all([
     supabase
       .from("recommendation_findings")
@@ -54,7 +56,7 @@ export default async function RecommendationDetail({ params }: { params: Promise
         title={r.title}
         en={r.code}
         actions={
-          ctx.canWrite && (
+          canWrite && (
             <>
               <Button variant="outline" size="sm" asChild><Link href={`/${slug}/recommendations/${r.id}/edit`}><Pencil /> Sửa</Link></Button>
               <Button size="sm" asChild><Link href={`/${slug}/decisions/new?recommendation=${r.id}`}><Gavel /> Lập quyết định</Link></Button>
@@ -73,6 +75,7 @@ export default async function RecommendationDetail({ params }: { params: Promise
           )
         }
       />
+      <ProjectTag ctx={ctx} projectId={r.project_id} visibility={r.visibility} />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader><CardTitle>Khuyến nghị</CardTitle></CardHeader>
@@ -97,7 +100,7 @@ export default async function RecommendationDetail({ params }: { params: Promise
               <DetailRow label="Phụ trách">{r.responsible?.full_name ?? <span className="text-amber-700">Chưa giao</span>}</DetailRow>
               <DetailRow label="Hạn">{fmtDate(r.due_date)}</DetailRow>
             </dl>
-            {ctx.canWrite && (
+            {canWrite && (
               <div className="mt-3 flex flex-wrap gap-1.5 border-t pt-3">
                 {(NEXT[r.status] ?? []).map((s) => (
                   <InlineAction key={s} action={setRecommendationStatus} fields={{ ...fields, status: s }}>

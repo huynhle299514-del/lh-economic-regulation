@@ -402,3 +402,22 @@ All changes are additive. Phase 1 tables, rules and tests are unchanged.
 - Signals (`economic_signals`) are computed on read, keyed by a stable `signal_key`. `create_finding_from_signal` is idempotent: it creates one data evidence record (`data_origin='system'`, `data_ref.signal_key`) and one *hypothesis* finding, and links the resource or bottleneck.
 
 **Signal rules:** shortage (stock at or below reorder point), slow stock (> 90 days), supplier concentration (one supplier ≥ 70% of a category that is ≥ 20% of purchases), customer concentration (≥ 30% of revenue), overdue receivable (> 30 days), negative margin, bottleneck (severity ≥ 4, not yet a finding), KPI off target (> 10%).
+
+## 15. As built in Phase 3 (2026-12-17)
+
+All changes are additive: Phase 1–2 tables keep working without a project.
+
+| File | Contents |
+|---|---|
+| `20261217000100_consulting.sql` | helpers `app.is_consultant`, `app.is_lh_staff`, `app.can_edit_diagnostics`, `app.can_manage_project`; `memberships.project_id`, `expires_at`, `can_edit_diagnostics`; tables `service_packages`, `clients` (KTV), `leads` (LD), `projects` (DA), `project_members`, `tasks` (NV), `meetings` (BB), `audit_steps`, `reports` (CD), `project_deliverables`, `access_events`; `project_id` on findings, evidence, recommendations, decisions, outcomes, documents; `visibility` on findings, evidence, recommendations; RLS, code, touch and audit triggers; guards (`trg_project_guard`, `trg_report_frozen`, task/audit-step completion stamps) |
+| `20261217000200_consulting_rpc.sql` | `app.seed_service_packages`, `create_organization(..., p_kind)`, `app.grant_consultant` / `app.revoke_consultant`, `convert_lead`, `invite_client_owner`, `create_project`, `assign_consultant`, `remove_consultant`, `set_diagnostic_edit`, `app.report_content`, `generate_report`, `publish_report`, `accept_deliverable`, `handover_project`; policy `service_packages_select_client` |
+
+**Tenancy (I-6):** leads, clients and service packages belong to the LH organization. A project and all its work belong to the **client** organization and point back with `consultancy_org_id` plus composite FKs to the LH `clients` and `service_packages` rows. LH staff see project headers through `projects_select` (`is_member(org) OR is_lh_staff(consultancy_org_id)`); they see project content only through a `consultant` membership in the client organization, limited by `expires_at`. The organization, consultancy and client of a project cannot be changed.
+
+**Key rules enforced in the database**
+
+- Only `handover_project` can set a project to `handover`/`closed` (GUC `app.handover`), and only when every deliverable is accepted or waived. It revokes that project's consultant memberships and logs `access_events`.
+- Consultant grants and revocations are always logged in `access_events`; consultant page views in a client tenant are logged by the app.
+- Select on findings, evidence and recommendations requires `visibility = 'client'` or a consultant; writes to project-linked records require `can_edit_diagnostics`.
+- A published report is frozen (`trg_report_frozen`); publishing supersedes the previous version of that project.
+- Only client owners/admins accept deliverables. Invitations can never grant `owner` except through `convert_lead`/`invite_client_owner`.

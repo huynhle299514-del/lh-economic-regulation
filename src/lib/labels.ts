@@ -250,3 +250,96 @@ export const signalRule: LabelMap = {
   bottleneck: { vi: "Điểm nghẽn", en: "Bottleneck" },
   kpi_off_target: { vi: "Chỉ số chưa đạt", en: "KPI off target" },
 };
+
+// ---------------------------------------------------------------------------
+// Phase 3: LH consulting operations
+// ---------------------------------------------------------------------------
+export const leadStage: LabelMap = {
+  new: { vi: "Mới", en: "New", tone: "neutral" },
+  contacted: { vi: "Đã liên hệ", en: "Contacted", tone: "blue" },
+  qualified: { vi: "Đủ điều kiện", en: "Qualified", tone: "violet" },
+  proposal: { vi: "Đã gửi đề xuất", en: "Proposal", tone: "amber" },
+  won: { vi: "Đã ký", en: "Won", tone: "green" },
+  lost: { vi: "Không thành", en: "Lost", tone: "red" },
+};
+export const LEAD_PIPELINE = ["new", "contacted", "qualified", "proposal"] as const;
+
+export const leadSource: LabelMap = {
+  referral: { vi: "Giới thiệu", en: "Referral" },
+  website: { vi: "Website", en: "Website" },
+  event: { vi: "Sự kiện", en: "Event" },
+  social: { vi: "Mạng xã hội", en: "Social" },
+  partner: { vi: "Đối tác", en: "Partner" },
+  outbound: { vi: "Chủ động tiếp cận", en: "Outbound" },
+  other: { vi: "Khác", en: "Other" },
+};
+
+export const projectStage: LabelMap = {
+  discovery: { vi: "Khám phá", en: "Discovery", tone: "neutral" },
+  diagnosis: { vi: "Chẩn đoán", en: "Diagnosis", tone: "blue" },
+  architecture: { vi: "Kiến trúc", en: "Architecture", tone: "violet" },
+  implementation: { vi: "Triển khai", en: "Implementation", tone: "amber" },
+  verification: { vi: "Kiểm chứng", en: "Verification", tone: "green" },
+  handover: { vi: "Bàn giao", en: "Handover", tone: "green" },
+};
+export const PROJECT_STAGES = ["discovery", "diagnosis", "architecture", "implementation", "verification", "handover"] as const;
+
+export const projectStatus: LabelMap = {
+  active: { vi: "Đang thực hiện", en: "Active", tone: "blue" },
+  on_hold: { vi: "Tạm dừng", en: "On hold", tone: "amber" },
+  closed: { vi: "Đã bàn giao", en: "Closed", tone: "green" },
+  cancelled: { vi: "Đã hủy", en: "Cancelled", tone: "neutral" },
+};
+
+export const clientStatus: LabelMap = {
+  active: { vi: "Đang phục vụ", en: "Active", tone: "green" },
+  inactive: { vi: "Không có dự án mở", en: "Inactive", tone: "neutral" },
+};
+
+export const taskStatus: LabelMap = {
+  todo: { vi: "Cần làm", en: "To do", tone: "neutral" },
+  in_progress: { vi: "Đang làm", en: "In progress", tone: "blue" },
+  blocked: { vi: "Bị chặn", en: "Blocked", tone: "red" },
+  done: { vi: "Xong", en: "Done", tone: "green" },
+};
+
+export const deliverableStatus: LabelMap = {
+  planned: { vi: "Kế hoạch", en: "Planned", tone: "neutral" },
+  in_progress: { vi: "Đang làm", en: "In progress", tone: "blue" },
+  submitted: { vi: "Đã gửi khách", en: "Submitted", tone: "amber", hint: "Chờ khách hàng nghiệm thu" },
+  accepted: { vi: "Đã nghiệm thu", en: "Accepted", tone: "green" },
+  waived: { vi: "Miễn trừ", en: "Waived", tone: "neutral" },
+};
+
+export const auditStepStatus: LabelMap = {
+  not_started: { vi: "Chưa bắt đầu", en: "Not started", tone: "neutral" },
+  in_progress: { vi: "Đang làm", en: "In progress", tone: "blue" },
+  done: { vi: "Hoàn thành", en: "Done", tone: "green" },
+  skipped: { vi: "Bỏ qua", en: "Skipped", tone: "neutral" },
+};
+
+export const meetingKind: LabelMap = {
+  interview: { vi: "Phỏng vấn", en: "Interview" },
+  workshop: { vi: "Hội thảo", en: "Workshop" },
+  observation: { vi: "Quan sát tại chỗ", en: "Observation" },
+  review: { vi: "Rà soát", en: "Review" },
+  handover: { vi: "Bàn giao", en: "Handover" },
+};
+
+export const reportStatus: LabelMap = {
+  draft: { vi: "Bản nháp", en: "Draft", tone: "neutral" },
+  published: { vi: "Đã phát hành", en: "Published", tone: "green" },
+  superseded: { vi: "Đã thay thế", en: "Superseded", tone: "neutral" },
+};
+
+export const accessAction: LabelMap = {
+  view: { vi: "Xem trang", en: "View" },
+  grant: { vi: "Cấp quyền", en: "Grant", tone: "blue" },
+  revoke: { vi: "Thu hồi quyền", en: "Revoke", tone: "amber" },
+  handover: { vi: "Bàn giao", en: "Handover", tone: "green" },
+};
+
+export const visibility: LabelMap = {
+  client: { vi: "Khách hàng xem được", en: "Shared with client", tone: "green" },
+  internal: { vi: "Nội bộ tư vấn", en: "Consultant only", tone: "violet" },
+};

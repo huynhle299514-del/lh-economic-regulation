@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { NAV } from "./nav";
+import { navFor, type NavMode } from "./nav";
 
-export function SidebarNav({ slug, onNavigate }: { slug: string; onNavigate?: () => void }) {
+export function SidebarNav({ slug, mode = "business", onNavigate }: { slug: string; mode?: NavMode; onNavigate?: () => void }) {
   const pathname = usePathname();
   const section = pathname.split("/")[2] ?? "";
   return (
     <nav className="flex flex-col gap-0.5 p-2" aria-label="Điều hướng chính">
-      {NAV.map((item) => {
+      {navFor(mode).map((item) => {
         const active = section === item.href || item.match?.includes(section);
         const Icon = item.icon;
         return (

@@ -5,6 +5,7 @@ Vietnamese-first decision-support app for SMEs. It turns information into eviden
 
 - Phase 1, Evidence Core: done.
 - Phase 2, Economic Regulation: done (business data, inventory ledger, margins, working capital and CCC, bottlenecks, signals, rebalancing, RACI, KPIs). Status and test evidence: `docs/IMPLEMENTATION_ROADMAP.md`.
+- Phase 3, LH Command Center: done (leads, clients, five configurable service packages, consulting projects through Discovery → Handover, audit workspace, tasks, deliverables, diagnostic reports, client portal, handover with access revocation).
 - Planning docs: `docs/PRODUCT_MASTER_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_DESIGN.md`, `docs/IMPLEMENTATION_ROADMAP.md`.
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Postgres, Auth, Storage, RLS) · Recharts · React Flow · Vitest · Playwright.
@@ -36,6 +37,9 @@ pnpm dev                 # http://localhost:3000
 Sign up, then create your company on the onboarding page. To explore with sample data, choose
 **"Tạo tổ chức dữ liệu mẫu"**: it creates a separate organization marked as demo, filled with a
 fictional Vietnamese building-materials trader. Demo data never appears in your real organization.
+
+To work as LH Services, choose **"Tạo không gian tư vấn"** on onboarding: it creates the LH workspace with the five service
+packages. Converting a lead creates the client's own workspace and an invitation for the business owner.
 
 Local email (sign-up confirmation, password reset) is caught by Mailpit at http://127.0.0.1:54324.
 Email confirmation is off locally.
@@ -75,3 +79,6 @@ Playwright uses its bundled Chromium. To use an installed Chrome instead, set
 - Stock movements come from documents; only opening balances and stock-count adjustments are entered by hand.
 - A process or process step has exactly one Accountable person.
 - Data signals and bottlenecks enter the evidence chain as hypotheses with system evidence; a person must verify them.
+- Consultants see a client only through a project membership that expires; handover revokes it, and every grant, revocation and consultant page view is logged for the client.
+- Internal findings, evidence and recommendations are hidden from client users. Publishing a report makes the records it cites visible.
+- A project can be handed over only when every deliverable is accepted (by the client owner/admin) or waived.

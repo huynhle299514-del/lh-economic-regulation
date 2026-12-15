@@ -15,17 +15,26 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarNav } from "./sidebar";
+import type { NavMode } from "./nav";
 import { Brand } from "./brand";
 
-type OrgLite = { id: string; name: string; slug: string; is_demo: boolean };
+type OrgLite = { id: string; name: string; slug: string; is_demo: boolean; kind?: string };
+
+const MODE_LABEL: Partial<Record<NavMode, { vi: string; tone: "navy" | "violet" | "green" }>> = {
+  consultancy: { vi: "Chế độ tư vấn LH", tone: "navy" },
+  consultant: { vi: "Tư vấn viên LH", tone: "violet" },
+  client: { vi: "Chế độ chủ doanh nghiệp", tone: "green" },
+};
 
 export function Header({
   org,
   orgs,
   user,
   roleLabel,
+  mode = "business",
   signOutAction,
 }: {
+  mode?: NavMode;
   org: OrgLite;
   orgs: OrgLite[];
   user: { name: string; email: string };
@@ -44,7 +53,7 @@ export function Header({
         <DialogContent side="left" aria-describedby={undefined}>
           <DialogTitle className="sr-only">Menu</DialogTitle>
           <Brand />
-          <SidebarNav slug={org.slug} onNavigate={() => setOpen(false)} />
+          <SidebarNav slug={org.slug} mode={mode} onNavigate={() => setOpen(false)} />
         </DialogContent>
       </Dialog>
 
@@ -63,6 +72,7 @@ export function Header({
                 <Check className={o.id === org.id ? "size-4" : "size-4 opacity-0"} />
                 <span className="flex-1 truncate">{o.name}</span>
                 {o.is_demo && <Badge tone="amber">Mẫu</Badge>}
+                {o.kind === "consultancy" && <Badge tone="navy">LH</Badge>}
               </Link>
             </DropdownMenuItem>
           ))}
@@ -75,6 +85,11 @@ export function Header({
         </DropdownMenuContent>
       </DropdownMenu>
 
+      {MODE_LABEL[mode] && (
+        <Badge tone={MODE_LABEL[mode]!.tone} className="hidden sm:inline-flex">
+          {MODE_LABEL[mode]!.vi}
+        </Badge>
+      )}
       {org.is_demo && (
         <Badge tone="amber" className="hidden sm:inline-flex">
           Dữ liệu mẫu · Demo data

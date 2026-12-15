@@ -2,7 +2,7 @@
 
 import { ActionForm, InlineAction, SelectField, SubmitButton, TextField } from "@/components/forms";
 import { industries, sizes } from "@/lib/labels";
-import { acceptInvitation, createDemoOrganization, createOrganization } from "../org-actions";
+import { acceptInvitation, createConsultancy, createDemoOrganization, createOrganization } from "../org-actions";
 
 export function CreateOrgForm() {
   return (
@@ -11,6 +11,15 @@ export function CreateOrgForm() {
       <SelectField name="industry" label="Ngành" options={industries.map((i) => ({ value: i, label: i }))} emptyLabel="— Chọn ngành —" />
       <SelectField name="employee_count_range" label="Quy mô nhân sự" options={sizes.map((s) => ({ value: s, label: s + " người" }))} emptyLabel="— Chọn quy mô —" />
       <SubmitButton>Tạo tổ chức</SubmitButton>
+    </ActionForm>
+  );
+}
+
+export function CreateConsultancyForm() {
+  return (
+    <ActionForm action={createConsultancy} refresh={false}>
+      <TextField name="name" label="Tên đơn vị tư vấn" required defaultValue="LH Services" />
+      <SubmitButton variant="outline">Tạo không gian tư vấn</SubmitButton>
     </ActionForm>
   );
 }

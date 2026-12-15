@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org";
+import { ProjectTag } from "@/features/consulting/project-tag";
 import { CodeLink, DetailRow, PageHeader, StatusBadge } from "@/components/common";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -72,6 +73,7 @@ export default async function DecisionDetail({ params }: { params: Promise<{ org
           )
         }
       />
+      <ProjectTag ctx={ctx} projectId={d.project_id} visibility={null} />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
           <CardHeader><CardTitle>Quyết định</CardTitle></CardHeader>

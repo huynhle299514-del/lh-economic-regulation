@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AlertTriangle, Archive, ArchiveRestore, ArrowLeft, Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org";
+import { ProjectTag } from "@/features/consulting/project-tag";
 import { CodeLink, DetailRow, PageHeader, StatusBadge } from "@/components/common";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +29,7 @@ export default async function FindingDetail({ params }: { params: Promise<{ org:
     .eq("id", id)
     .maybeSingle();
   if (!f) notFound();
+  const canWrite = ctx.canWrite && (!f.project_id || ctx.canEditDiagnostics);
   const [ev, rs, recs] = await Promise.all([
     supabase
       .from("finding_evidence")
@@ -56,7 +58,7 @@ export default async function FindingDetail({ params }: { params: Promise<{ org:
         title={f.title}
         en={f.code}
         actions={
-          ctx.canWrite && (
+          canWrite && (
             <>
               <Button variant="outline" size="sm" asChild><Link href={`/${slug}/findings/${f.id}/edit`}><Pencil /> Sửa</Link></Button>
               <InlineAction action={setFindingArchived} fields={{ ...fields, archive: archived ? "0" : "1" }}>
@@ -77,6 +79,7 @@ export default async function FindingDetail({ params }: { params: Promise<{ org:
           )
         }
       />
+      <ProjectTag ctx={ctx} projectId={f.project_id} visibility={f.visibility} />
 
       <Card className="mb-4">
         <CardContent className="pt-4">
@@ -100,7 +103,7 @@ export default async function FindingDetail({ params }: { params: Promise<{ org:
               Cập nhật trạng thái {fmtDateTime(f.status_changed_at)}
               {f.status_note && <> · Ghi chú: {f.status_note}</>}
             </p>
-            {ctx.canWrite && !archived && <FindingMoveButtons orgId={ctx.org.id} id={f.id} status={f.status} canGovern={ctx.canGovern} />}
+            {canWrite && !archived && <FindingMoveButtons orgId={ctx.org.id} id={f.id} status={f.status} canGovern={ctx.canGovern} />}
           </div>
           {f.status === "detected" && activeEvidence.length === 0 && (
             <p className="mt-3 flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -139,7 +142,7 @@ export default async function FindingDetail({ params }: { params: Promise<{ org:
                 <CardTitle>Bằng chứng hỗ trợ</CardTitle>
                 <CardDescription>{activeEvidence.length} bằng chứng · {verified} đã xác minh</CardDescription>
               </div>
-              {ctx.canWrite && (
+              {canWrite && (
                 <Button size="sm" variant="outline" asChild>
                   <Link href={`/${slug}/evidence/new?finding=${f.id}`}><Plus /> Thêm bằng chứng mới</Link>
                 </Button>
@@ -168,7 +171,7 @@ export default async function FindingDetail({ params }: { params: Promise<{ org:
                 <CardTitle>Khuyến nghị & quyết định</CardTitle>
                 <CardDescription>Finding → Recommendation → Decision</CardDescription>
               </div>
-              {ctx.canWrite && (
+              {canWrite && (
                 <Button size="sm" asChild>
                   <Link href={`/${slug}/recommendations/new?finding=${f.id}`}><Plus /> Đề xuất khuyến nghị</Link>
                 </Button>

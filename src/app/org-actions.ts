@@ -27,6 +27,16 @@ export async function createOrganization(_: ActionState, fd: FormData): Promise<
   redirect(`/${data.slug}/overview`);
 }
 
+/** LH Services' own workspace (kind = consultancy): leads, clients, packages, projects. */
+export async function createConsultancy(_: ActionState, fd: FormData): Promise<ActionState> {
+  const parsed = orgSchema.pick({ name: true }).safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return zodFail(parsed.error, fd);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_organization", { p_name: parsed.data.name, p_kind: "consultancy" });
+  if (error || !data) return fail(dbMessage(error), fd);
+  redirect(`/${data.slug}/overview`);
+}
+
 export async function createDemoOrganization(_: ActionState, fd: FormData): Promise<ActionState> {
   const supabase = await createClient();
   const { data, error } = await supabase

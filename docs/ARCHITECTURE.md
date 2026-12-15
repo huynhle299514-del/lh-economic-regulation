@@ -140,10 +140,25 @@ lh-economic-regulation/
 | Dữ liệu kinh doanh / Business Data | `data/{transactions,inventory,products,suppliers,customers,warehouses,financials}` | source | **Functional**: master data, purchase/sale documents, inventory ledger, financial records |
 | Thông tin & Bằng chứng / Information & Evidence | `evidence` | chain | **Functional**: evidence register, documents, chain view |
 | Quyết định / Decisions | `decisions` | chain | **Functional**: decisions + outcomes |
-| Báo cáo / Reports | `reports` | — | Evidence register view only |
+| Báo cáo / Reports | `reports` | — | Evidence register view; diagnostic reports live in project workspaces (Phase 3) |
 | Cài đặt / Settings | `settings` | — | **Functional**: org profile, members |
 
 Phase 2 code lives in `src/features/economic` (business data, signals, governance panels, charts) and `src/features/regulation` (bottlenecks, processes, RACI, KPIs). Metrics are computed in SQL functions (`working_capital`, `inventory_aging`, `product_margin`, `customer_margin`, `receivables`, `purchase_prices`, `concentration`, `economic_signals`) that run with the caller's rights, so RLS still applies. Shared display components (`BasisBadge`, `Money`, `MetricTile`) keep actual, estimate, forecast and demo values visually distinct everywhere.
+
+### 4.5 Phase 3: consultant and client interfaces
+
+`getOrgContext` returns a `mode`, and `navFor(mode)` builds the sidebar from it:
+
+| Mode | Who | Navigation |
+|---|---|---|
+| `consultancy` | LH owner/admin/consultant in the LH workspace | Command Center, Khách hàng tiềm năng (`leads`), Khách hàng (`clients[/id]`), Gói dịch vụ (`packages`), Dự án tư vấn (`projects`), Kiểm toán thông tin (`audits`), Cài đặt |
+| `consultant` | LH consultant inside a client workspace (time-boxed membership) | the client's modules plus Dự án tư vấn; header badge "Tư vấn viên LH"; every page view logged to `access_events` |
+| `client` | Client owner/staff of an organization with consulting projects | the business modules plus Dự án cùng LH (`portal`) |
+| `business` | Any other organization | the Phase 1–2 modules (unchanged) |
+
+Project workspace: `[org]/projects/[id]` with tabs Tổng quan (stage, team, client users, handover), Công việc (`tasks`), Kiểm toán (`audit`), Bàn giao phẩm (`deliverables`), Hồ sơ (`records`: linked findings, evidence, recommendations, decisions, outcomes, with visibility), Báo cáo (`reports[/rid]`). Client side: `portal` and `portal/reports/[rid]` (published reports only). Code: `src/features/consulting` (actions, forms, data, Command Center, report view, project tag). `src/proxy.ts` forwards the path in `x-pathname` so the layout can log consultant views (prefetches are skipped).
+
+Server actions call RPCs for every multi-step change (convert lead, create project, assign/remove consultant, generate/publish report, accept deliverable, handover), so the rules live in Postgres and RLS. The UI hides actions a role cannot perform, but the database refuses them anyway.
 
 ---
 

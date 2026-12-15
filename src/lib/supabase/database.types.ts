@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "audit_logs": {
+            "access_events": {
+                  Row: {
+                    "action": string,"at": string,"detail": string | null,"id": number,"organization_id": string,"path": string | null,"project_id": string | null,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"at"?: string,"detail"?: string | null,"id"?: never,"organization_id": string,"path"?: string | null,"project_id"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"at"?: string,"detail"?: string | null,"id"?: never,"organization_id"?: string,"path"?: string | null,"project_id"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "access_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_logs": {
                   Row: {
                     "action": string,"actor_kind": string,"actor_user_id": string | null,"changes": Json | null,"id": number,"occurred_at": string,"organization_id": string,"record_id": string | null,"record_label": string | null,"table_name": string
                   }
@@ -36,6 +56,32 @@ export type Database = {
                   }
                   Relationships: [
                     
+                  ]
+                },"audit_steps": {
+                  Row: {
+                    "completed_at": string | null,"id": string,"name": string,"notes": string | null,"organization_id": string,"project_id": string,"status": string,"step_no": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"organization_id": string,"project_id": string,"status"?: string,"step_no": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "completed_at"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"organization_id"?: string,"project_id"?: string,"status"?: string,"step_no"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_steps_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "audit_steps_organization_id_project_id_fkey"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
+    }
                   ]
                 },"bottlenecks": {
                   Row: {
@@ -97,6 +143,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "v_resource_risk"
       referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"clients": {
+                  Row: {
+                    "archived_at": string | null,"client_org_id": string | null,"code": string,"contact_name": string | null,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"industry": string | null,"name": string,"notes": string | null,"organization_id": string,"phone": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"client_org_id"?: string | null,"code"?: string,"contact_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"industry"?: string | null,"name": string,"notes"?: string | null,"organization_id": string,"phone"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"client_org_id"?: string | null,"code"?: string,"contact_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"industry"?: string | null,"name"?: string,"notes"?: string | null,"organization_id"?: string,"phone"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clients_client_org_id_fkey"
+      columns: ["client_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clients_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"customers": {
@@ -197,14 +269,14 @@ isOneToOne: false
                   ]
                 },"decisions": {
                   Row: {
-                    "archived_at": string | null,"code": string,"created_at": string,"created_by": string | null,"data_origin": string,"decided_by": string | null,"decision_date": string | null,"decision_owner_employee_id": string | null,"description": string,"expected_impact": string | null,"id": string,"organization_id": string,"review_date": string | null,"risk": string | null,"status": string,"status_changed_at": string,"title": string,"updated_at": string
+                    "archived_at": string | null,"code": string,"created_at": string,"created_by": string | null,"data_origin": string,"decided_by": string | null,"decision_date": string | null,"decision_owner_employee_id": string | null,"description": string,"expected_impact": string | null,"id": string,"organization_id": string,"project_id": string | null,"review_date": string | null,"risk": string | null,"status": string,"status_changed_at": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"decided_by"?: string | null,"decision_date"?: string | null,"decision_owner_employee_id"?: string | null,"description": string,"expected_impact"?: string | null,"id"?: string,"organization_id": string,"review_date"?: string | null,"risk"?: string | null,"status"?: string,"status_changed_at"?: string,"title": string,"updated_at"?: string
+                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"decided_by"?: string | null,"decision_date"?: string | null,"decision_owner_employee_id"?: string | null,"description": string,"expected_impact"?: string | null,"id"?: string,"organization_id": string,"project_id"?: string | null,"review_date"?: string | null,"risk"?: string | null,"status"?: string,"status_changed_at"?: string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"decided_by"?: string | null,"decision_date"?: string | null,"decision_owner_employee_id"?: string | null,"description"?: string,"expected_impact"?: string | null,"id"?: string,"organization_id"?: string,"review_date"?: string | null,"risk"?: string | null,"status"?: string,"status_changed_at"?: string,"title"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"decided_by"?: string | null,"decision_date"?: string | null,"decision_owner_employee_id"?: string | null,"description"?: string,"expected_impact"?: string | null,"id"?: string,"organization_id"?: string,"project_id"?: string | null,"review_date"?: string | null,"risk"?: string | null,"status"?: string,"status_changed_at"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -219,6 +291,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_project_fk"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
     }
                   ]
                 },"departments": {
@@ -255,14 +333,14 @@ isOneToOne: false
                   ]
                 },"documents": {
                   Row: {
-                    "archived_at": string | null,"code": string,"content_hash": string | null,"created_at": string,"created_by": string | null,"data_origin": string,"department_id": string | null,"description": string | null,"doc_type": string,"document_date": string | null,"external_url": string | null,"file_name": string | null,"id": string,"last_reviewed_at": string | null,"mime_type": string | null,"organization_id": string,"owner_employee_id": string | null,"resource_id": string | null,"size_bytes": number | null,"source_system": string | null,"storage_path": string | null,"title": string,"updated_at": string,"valid_until": string | null
+                    "archived_at": string | null,"code": string,"content_hash": string | null,"created_at": string,"created_by": string | null,"data_origin": string,"department_id": string | null,"description": string | null,"doc_type": string,"document_date": string | null,"external_url": string | null,"file_name": string | null,"id": string,"last_reviewed_at": string | null,"mime_type": string | null,"organization_id": string,"owner_employee_id": string | null,"project_id": string | null,"resource_id": string | null,"size_bytes": number | null,"source_system": string | null,"storage_path": string | null,"title": string,"updated_at": string,"valid_until": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"code"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"doc_type"?: string,"document_date"?: string | null,"external_url"?: string | null,"file_name"?: string | null,"id"?: string,"last_reviewed_at"?: string | null,"mime_type"?: string | null,"organization_id": string,"owner_employee_id"?: string | null,"resource_id"?: string | null,"size_bytes"?: number | null,"source_system"?: string | null,"storage_path"?: string | null,"title": string,"updated_at"?: string,"valid_until"?: string | null
+                    "archived_at"?: string | null,"code"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"doc_type"?: string,"document_date"?: string | null,"external_url"?: string | null,"file_name"?: string | null,"id"?: string,"last_reviewed_at"?: string | null,"mime_type"?: string | null,"organization_id": string,"owner_employee_id"?: string | null,"project_id"?: string | null,"resource_id"?: string | null,"size_bytes"?: number | null,"source_system"?: string | null,"storage_path"?: string | null,"title": string,"updated_at"?: string,"valid_until"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"code"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"doc_type"?: string,"document_date"?: string | null,"external_url"?: string | null,"file_name"?: string | null,"id"?: string,"last_reviewed_at"?: string | null,"mime_type"?: string | null,"organization_id"?: string,"owner_employee_id"?: string | null,"resource_id"?: string | null,"size_bytes"?: number | null,"source_system"?: string | null,"storage_path"?: string | null,"title"?: string,"updated_at"?: string,"valid_until"?: string | null
+                    "archived_at"?: string | null,"code"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"doc_type"?: string,"document_date"?: string | null,"external_url"?: string | null,"file_name"?: string | null,"id"?: string,"last_reviewed_at"?: string | null,"mime_type"?: string | null,"organization_id"?: string,"owner_employee_id"?: string | null,"project_id"?: string | null,"resource_id"?: string | null,"size_bytes"?: number | null,"source_system"?: string | null,"storage_path"?: string | null,"title"?: string,"updated_at"?: string,"valid_until"?: string | null
                   }
                   Relationships: [
                     {
@@ -294,6 +372,12 @@ isOneToOne: false
       columns: ["organization_id","resource_id"]
 isOneToOne: false
       referencedRelation: "v_resource_risk"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "documents_project_fk"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
       referencedColumns: ["organization_id","id"]
     }
                   ]
@@ -337,17 +421,23 @@ isOneToOne: false
                   ]
                 },"evidence": {
                   Row: {
-                    "archived_at": string | null,"basis": string,"code": string,"collected_at": string,"collected_by_employee_id": string | null,"created_at": string,"created_by": string | null,"data_origin": string,"data_ref": Json | null,"description": string | null,"document_id": string | null,"id": string,"knowledge_record_id": string | null,"meeting_id": string | null,"organization_id": string,"source_description": string,"source_type": string,"title": string,"updated_at": string,"verification_note": string | null,"verification_status": string,"verified_at": string | null,"verified_by": string | null
+                    "archived_at": string | null,"basis": string,"code": string,"collected_at": string,"collected_by_employee_id": string | null,"created_at": string,"created_by": string | null,"data_origin": string,"data_ref": Json | null,"description": string | null,"document_id": string | null,"id": string,"knowledge_record_id": string | null,"meeting_id": string | null,"organization_id": string,"project_id": string | null,"source_description": string,"source_type": string,"title": string,"updated_at": string,"verification_note": string | null,"verification_status": string,"verified_at": string | null,"verified_by": string | null,"visibility": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"basis"?: string,"code"?: string,"collected_at"?: string,"collected_by_employee_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"data_ref"?: Json | null,"description"?: string | null,"document_id"?: string | null,"id"?: string,"knowledge_record_id"?: string | null,"meeting_id"?: string | null,"organization_id": string,"source_description": string,"source_type": string,"title": string,"updated_at"?: string,"verification_note"?: string | null,"verification_status"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "archived_at"?: string | null,"basis"?: string,"code"?: string,"collected_at"?: string,"collected_by_employee_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"data_ref"?: Json | null,"description"?: string | null,"document_id"?: string | null,"id"?: string,"knowledge_record_id"?: string | null,"meeting_id"?: string | null,"organization_id": string,"project_id"?: string | null,"source_description": string,"source_type": string,"title": string,"updated_at"?: string,"verification_note"?: string | null,"verification_status"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"visibility"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"basis"?: string,"code"?: string,"collected_at"?: string,"collected_by_employee_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"data_ref"?: Json | null,"description"?: string | null,"document_id"?: string | null,"id"?: string,"knowledge_record_id"?: string | null,"meeting_id"?: string | null,"organization_id"?: string,"source_description"?: string,"source_type"?: string,"title"?: string,"updated_at"?: string,"verification_note"?: string | null,"verification_status"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "archived_at"?: string | null,"basis"?: string,"code"?: string,"collected_at"?: string,"collected_by_employee_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"data_ref"?: Json | null,"description"?: string | null,"document_id"?: string | null,"id"?: string,"knowledge_record_id"?: string | null,"meeting_id"?: string | null,"organization_id"?: string,"project_id"?: string | null,"source_description"?: string,"source_type"?: string,"title"?: string,"updated_at"?: string,"verification_note"?: string | null,"verification_status"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"visibility"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "evidence_meeting_fk"
+      columns: ["organization_id","meeting_id"]
+isOneToOne: false
+      referencedRelation: "meetings"
+      referencedColumns: ["organization_id","id"]
+    },{
       foreignKeyName: "evidence_organization_id_collected_by_employee_id_fkey"
       columns: ["organization_id","collected_by_employee_id"]
 isOneToOne: false
@@ -365,6 +455,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_project_fk"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
     }
                   ]
                 },"evidence_resources": {
@@ -521,14 +617,14 @@ isOneToOne: false
                   ]
                 },"findings": {
                   Row: {
-                    "archived_at": string | null,"assertion_type": string,"code": string,"created_at": string,"created_by": string | null,"data_origin": string,"department_id": string | null,"description": string | null,"estimated_impact": string | null,"id": string,"impact_amount": number | null,"impact_basis": string | null,"kind": string,"location": string | null,"organization_id": string,"principle": number | null,"responsible_employee_id": string | null,"severity": number,"status": string,"status_changed_at": string,"status_note": string | null,"title": string,"updated_at": string
+                    "archived_at": string | null,"assertion_type": string,"code": string,"created_at": string,"created_by": string | null,"data_origin": string,"department_id": string | null,"description": string | null,"estimated_impact": string | null,"id": string,"impact_amount": number | null,"impact_basis": string | null,"kind": string,"location": string | null,"organization_id": string,"principle": number | null,"project_id": string | null,"responsible_employee_id": string | null,"severity": number,"status": string,"status_changed_at": string,"status_note": string | null,"title": string,"updated_at": string,"visibility": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"assertion_type"?: string,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"estimated_impact"?: string | null,"id"?: string,"impact_amount"?: number | null,"impact_basis"?: string | null,"kind"?: string,"location"?: string | null,"organization_id": string,"principle"?: number | null,"responsible_employee_id"?: string | null,"severity"?: number,"status"?: string,"status_changed_at"?: string,"status_note"?: string | null,"title": string,"updated_at"?: string
+                    "archived_at"?: string | null,"assertion_type"?: string,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"estimated_impact"?: string | null,"id"?: string,"impact_amount"?: number | null,"impact_basis"?: string | null,"kind"?: string,"location"?: string | null,"organization_id": string,"principle"?: number | null,"project_id"?: string | null,"responsible_employee_id"?: string | null,"severity"?: number,"status"?: string,"status_changed_at"?: string,"status_note"?: string | null,"title": string,"updated_at"?: string,"visibility"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"assertion_type"?: string,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"estimated_impact"?: string | null,"id"?: string,"impact_amount"?: number | null,"impact_basis"?: string | null,"kind"?: string,"location"?: string | null,"organization_id"?: string,"principle"?: number | null,"responsible_employee_id"?: string | null,"severity"?: number,"status"?: string,"status_changed_at"?: string,"status_note"?: string | null,"title"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"assertion_type"?: string,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"estimated_impact"?: string | null,"id"?: string,"impact_amount"?: number | null,"impact_basis"?: string | null,"kind"?: string,"location"?: string | null,"organization_id"?: string,"principle"?: number | null,"project_id"?: string | null,"responsible_employee_id"?: string | null,"severity"?: number,"status"?: string,"status_changed_at"?: string,"status_note"?: string | null,"title"?: string,"updated_at"?: string,"visibility"?: string
                   }
                   Relationships: [
                     {
@@ -548,6 +644,12 @@ isOneToOne: false
       columns: ["organization_id","responsible_employee_id"]
 isOneToOne: false
       referencedRelation: "employees"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "findings_project_fk"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
       referencedColumns: ["organization_id","id"]
     }
                   ]
@@ -665,6 +767,64 @@ isOneToOne: false
       referencedColumns: ["organization_id","id"]
     }
                   ]
+                },"leads": {
+                  Row: {
+                    "archived_at": string | null,"client_id": string | null,"code": string,"company_name": string,"contact_name": string | null,"created_at": string,"created_by": string | null,"email": string | null,"estimated_value": number | null,"id": string,"industry": string | null,"lost_reason": string | null,"next_action": string | null,"next_action_date": string | null,"notes": string | null,"organization_id": string,"owner_user_id": string | null,"phone": string | null,"service_package_id": string | null,"source": string,"stage": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"client_id"?: string | null,"code"?: string,"company_name": string,"contact_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"estimated_value"?: number | null,"id"?: string,"industry"?: string | null,"lost_reason"?: string | null,"next_action"?: string | null,"next_action_date"?: string | null,"notes"?: string | null,"organization_id": string,"owner_user_id"?: string | null,"phone"?: string | null,"service_package_id"?: string | null,"source"?: string,"stage"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"client_id"?: string | null,"code"?: string,"company_name"?: string,"contact_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"estimated_value"?: number | null,"id"?: string,"industry"?: string | null,"lost_reason"?: string | null,"next_action"?: string | null,"next_action_date"?: string | null,"notes"?: string | null,"organization_id"?: string,"owner_user_id"?: string | null,"phone"?: string | null,"service_package_id"?: string | null,"source"?: string,"stage"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leads_organization_id_client_id_fkey"
+      columns: ["organization_id","client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "leads_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leads_organization_id_service_package_id_fkey"
+      columns: ["organization_id","service_package_id"]
+isOneToOne: false
+      referencedRelation: "service_packages"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"meetings": {
+                  Row: {
+                    "audit_step_no": number | null,"code": string,"created_at": string,"created_by": string | null,"held_on": string,"id": string,"kind": string,"notes": string | null,"organization_id": string,"participants": string | null,"project_id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audit_step_no"?: number | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"held_on"?: string,"id"?: string,"kind"?: string,"notes"?: string | null,"organization_id": string,"participants"?: string | null,"project_id": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "audit_step_no"?: number | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"held_on"?: string,"id"?: string,"kind"?: string,"notes"?: string | null,"organization_id"?: string,"participants"?: string | null,"project_id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meetings_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "meetings_organization_id_project_id_fkey"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "can_edit_diagnostics": boolean,"created_at": string,"expires_at": string | null,"granted_by": string | null,"id": string,"organization_id": string,"project_id": string | null,"revoked_at": string | null,"role": string,"updated_at": string,"user_id": string
@@ -683,6 +843,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "memberships_project_fk"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
     }
                   ]
                 },"org_counters": {
@@ -741,14 +907,14 @@ isOneToOne: false
                   ]
                 },"outcomes": {
                   Row: {
-                    "actual_outcome": string | null,"actual_value": number | null,"code": string,"created_at": string,"created_by": string | null,"data_origin": string,"decision_id": string,"expected_outcome": string,"expected_value": number | null,"id": string,"lessons_learned": string | null,"measured_at": string | null,"metric_name": string | null,"organization_id": string,"unit": string | null,"updated_at": string,"variance": number | null,"verification_status": string,"verified_at": string | null,"verified_by": string | null
+                    "actual_outcome": string | null,"actual_value": number | null,"code": string,"created_at": string,"created_by": string | null,"data_origin": string,"decision_id": string,"expected_outcome": string,"expected_value": number | null,"id": string,"lessons_learned": string | null,"measured_at": string | null,"metric_name": string | null,"organization_id": string,"project_id": string | null,"unit": string | null,"updated_at": string,"variance": number | null,"verification_status": string,"verified_at": string | null,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actual_outcome"?: string | null,"actual_value"?: number | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"decision_id": string,"expected_outcome": string,"expected_value"?: number | null,"id"?: string,"lessons_learned"?: string | null,"measured_at"?: string | null,"metric_name"?: string | null,"organization_id": string,"unit"?: string | null,"updated_at"?: string,"variance"?: never,"verification_status"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "actual_outcome"?: string | null,"actual_value"?: number | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"decision_id": string,"expected_outcome": string,"expected_value"?: number | null,"id"?: string,"lessons_learned"?: string | null,"measured_at"?: string | null,"metric_name"?: string | null,"organization_id": string,"project_id"?: string | null,"unit"?: string | null,"updated_at"?: string,"variance"?: never,"verification_status"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "actual_outcome"?: string | null,"actual_value"?: number | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"decision_id"?: string,"expected_outcome"?: string,"expected_value"?: number | null,"id"?: string,"lessons_learned"?: string | null,"measured_at"?: string | null,"metric_name"?: string | null,"organization_id"?: string,"unit"?: string | null,"updated_at"?: string,"variance"?: never,"verification_status"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "actual_outcome"?: string | null,"actual_value"?: number | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"decision_id"?: string,"expected_outcome"?: string,"expected_value"?: number | null,"id"?: string,"lessons_learned"?: string | null,"measured_at"?: string | null,"metric_name"?: string | null,"organization_id"?: string,"project_id"?: string | null,"unit"?: string | null,"updated_at"?: string,"variance"?: never,"verification_status"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -763,6 +929,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outcomes_project_fk"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
     }
                   ]
                 },"process_steps": {
@@ -887,6 +1059,108 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"project_deliverables": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"description": string | null,"document_id": string | null,"due_date": string | null,"id": string,"organization_id": string,"project_id": string,"report_id": string | null,"sort": number,"stage": string,"status": string,"submitted_at": string | null,"title": string,"updated_at": string,"waived_reason": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"description"?: string | null,"document_id"?: string | null,"due_date"?: string | null,"id"?: string,"organization_id": string,"project_id": string,"report_id"?: string | null,"sort"?: number,"stage"?: string,"status"?: string,"submitted_at"?: string | null,"title": string,"updated_at"?: string,"waived_reason"?: string | null
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"description"?: string | null,"document_id"?: string | null,"due_date"?: string | null,"id"?: string,"organization_id"?: string,"project_id"?: string,"report_id"?: string | null,"sort"?: number,"stage"?: string,"status"?: string,"submitted_at"?: string | null,"title"?: string,"updated_at"?: string,"waived_reason"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_deliverables_organization_id_document_id_fkey"
+      columns: ["organization_id","document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "project_deliverables_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_deliverables_organization_id_project_id_fkey"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "project_deliverables_organization_id_report_id_fkey"
+      columns: ["organization_id","report_id"]
+isOneToOne: false
+      referencedRelation: "reports"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"project_members": {
+                  Row: {
+                    "added_at": string,"added_by": string | null,"id": string,"organization_id": string,"project_id": string,"project_role": string,"removed_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_at"?: string,"added_by"?: string | null,"id"?: string,"organization_id": string,"project_id": string,"project_role"?: string,"removed_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "added_at"?: string,"added_by"?: string | null,"id"?: string,"organization_id"?: string,"project_id"?: string,"project_role"?: string,"removed_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_members_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "project_members_organization_id_project_id_fkey"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"projects": {
+                  Row: {
+                    "budget": number | null,"client_id": string,"closed_at": string | null,"code": string,"consultancy_org_id": string,"created_at": string,"created_by": string | null,"currency": string,"end_date": string | null,"handover_note": string | null,"id": string,"name": string,"objectives": string | null,"organization_id": string,"scope": string | null,"service_package_id": string,"stage": string,"start_date": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "budget"?: number | null,"client_id": string,"closed_at"?: string | null,"code"?: string,"consultancy_org_id": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"end_date"?: string | null,"handover_note"?: string | null,"id"?: string,"name": string,"objectives"?: string | null,"organization_id": string,"scope"?: string | null,"service_package_id": string,"stage"?: string,"start_date"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "budget"?: number | null,"client_id"?: string,"closed_at"?: string | null,"code"?: string,"consultancy_org_id"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"end_date"?: string | null,"handover_note"?: string | null,"id"?: string,"name"?: string,"objectives"?: string | null,"organization_id"?: string,"scope"?: string | null,"service_package_id"?: string,"stage"?: string,"start_date"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "projects_consultancy_org_id_client_id_fkey"
+      columns: ["consultancy_org_id","client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "projects_consultancy_org_id_fkey"
+      columns: ["consultancy_org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projects_consultancy_org_id_service_package_id_fkey"
+      columns: ["consultancy_org_id","service_package_id"]
+isOneToOne: false
+      referencedRelation: "service_packages"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "projects_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"recommendation_findings": {
                   Row: {
                     "created_at": string,"finding_id": string,"organization_id": string,"recommendation_id": string
@@ -927,14 +1201,14 @@ isOneToOne: false
                   ]
                 },"recommendations": {
                   Row: {
-                    "archived_at": string | null,"code": string,"created_at": string,"created_by": string | null,"data_origin": string,"description": string,"due_date": string | null,"effort": string | null,"expected_amount": number | null,"expected_amount_basis": string | null,"expected_benefit": string | null,"from_resource_id": string | null,"id": string,"kind": string,"organization_id": string,"priority": number,"rationale": string | null,"responsible_employee_id": string | null,"status": string,"status_changed_at": string,"title": string,"to_resource_id": string | null,"updated_at": string
+                    "archived_at": string | null,"code": string,"created_at": string,"created_by": string | null,"data_origin": string,"description": string,"due_date": string | null,"effort": string | null,"expected_amount": number | null,"expected_amount_basis": string | null,"expected_benefit": string | null,"from_resource_id": string | null,"id": string,"kind": string,"organization_id": string,"priority": number,"project_id": string | null,"rationale": string | null,"responsible_employee_id": string | null,"status": string,"status_changed_at": string,"title": string,"to_resource_id": string | null,"updated_at": string,"visibility": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"description": string,"due_date"?: string | null,"effort"?: string | null,"expected_amount"?: number | null,"expected_amount_basis"?: string | null,"expected_benefit"?: string | null,"from_resource_id"?: string | null,"id"?: string,"kind"?: string,"organization_id": string,"priority"?: number,"rationale"?: string | null,"responsible_employee_id"?: string | null,"status"?: string,"status_changed_at"?: string,"title": string,"to_resource_id"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"description": string,"due_date"?: string | null,"effort"?: string | null,"expected_amount"?: number | null,"expected_amount_basis"?: string | null,"expected_benefit"?: string | null,"from_resource_id"?: string | null,"id"?: string,"kind"?: string,"organization_id": string,"priority"?: number,"project_id"?: string | null,"rationale"?: string | null,"responsible_employee_id"?: string | null,"status"?: string,"status_changed_at"?: string,"title": string,"to_resource_id"?: string | null,"updated_at"?: string,"visibility"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"description"?: string,"due_date"?: string | null,"effort"?: string | null,"expected_amount"?: number | null,"expected_amount_basis"?: string | null,"expected_benefit"?: string | null,"from_resource_id"?: string | null,"id"?: string,"kind"?: string,"organization_id"?: string,"priority"?: number,"rationale"?: string | null,"responsible_employee_id"?: string | null,"status"?: string,"status_changed_at"?: string,"title"?: string,"to_resource_id"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"description"?: string,"due_date"?: string | null,"effort"?: string | null,"expected_amount"?: number | null,"expected_amount_basis"?: string | null,"expected_benefit"?: string | null,"from_resource_id"?: string | null,"id"?: string,"kind"?: string,"organization_id"?: string,"priority"?: number,"project_id"?: string | null,"rationale"?: string | null,"responsible_employee_id"?: string | null,"status"?: string,"status_changed_at"?: string,"title"?: string,"to_resource_id"?: string | null,"updated_at"?: string,"visibility"?: string
                   }
                   Relationships: [
                     {
@@ -962,6 +1236,12 @@ isOneToOne: false
       referencedRelation: "employees"
       referencedColumns: ["organization_id","id"]
     },{
+      foreignKeyName: "recommendations_project_fk"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
+    },{
       foreignKeyName: "recommendations_to_res_fk"
       columns: ["organization_id","to_resource_id"]
 isOneToOne: false
@@ -972,6 +1252,32 @@ isOneToOne: false
       columns: ["organization_id","to_resource_id"]
 isOneToOne: false
       referencedRelation: "v_resource_risk"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"reports": {
+                  Row: {
+                    "code": string,"content": NonNullable<Json>,"executive_summary": string | null,"generated_at": string,"generated_by": string | null,"id": string,"organization_id": string,"project_id": string,"published_at": string | null,"published_by": string | null,"report_type": string,"status": string,"title": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code"?: string,"content": NonNullable<Json>,"executive_summary"?: string | null,"generated_at"?: string,"generated_by"?: string | null,"id"?: string,"organization_id": string,"project_id": string,"published_at"?: string | null,"published_by"?: string | null,"report_type"?: string,"status"?: string,"title": string,"version": number
+                  }
+                  Update: {
+                    "code"?: string,"content"?: NonNullable<Json>,"executive_summary"?: string | null,"generated_at"?: string,"generated_by"?: string | null,"id"?: string,"organization_id"?: string,"project_id"?: string,"published_at"?: string | null,"published_by"?: string | null,"report_type"?: string,"status"?: string,"title"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_organization_id_project_id_fkey"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
       referencedColumns: ["organization_id","id"]
     }
                   ]
@@ -1115,6 +1421,26 @@ isOneToOne: false
       referencedColumns: ["organization_id","id"]
     }
                   ]
+                },"service_packages": {
+                  Row: {
+                    "active": boolean,"base_price": number | null,"code": string,"created_at": string,"currency": string,"default_duration_days": number,"deliverable_templates": NonNullable<Json>,"description": string | null,"id": string,"includes_audit": boolean,"name": string,"name_en": string | null,"organization_id": string,"sort": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"base_price"?: number | null,"code": string,"created_at"?: string,"currency"?: string,"default_duration_days"?: number,"deliverable_templates"?: NonNullable<Json>,"description"?: string | null,"id"?: string,"includes_audit"?: boolean,"name": string,"name_en"?: string | null,"organization_id": string,"sort"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"base_price"?: number | null,"code"?: string,"created_at"?: string,"currency"?: string,"default_duration_days"?: number,"deliverable_templates"?: NonNullable<Json>,"description"?: string | null,"id"?: string,"includes_audit"?: boolean,"name"?: string,"name_en"?: string | null,"organization_id"?: string,"sort"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "service_packages_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"suppliers": {
                   Row: {
                     "address": string | null,"archived_at": string | null,"category": string | null,"code": string,"contact_name": string | null,"created_at": string,"created_by": string | null,"data_origin": string,"email": string | null,"id": string,"name": string,"notes": string | null,"organization_id": string,"payment_terms_days": number,"phone": string | null,"resource_id": string | null,"tax_code": string | null,"updated_at": string
@@ -1144,6 +1470,56 @@ isOneToOne: false
       columns: ["organization_id","resource_id"]
 isOneToOne: false
       referencedRelation: "v_resource_risk"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"tasks": {
+                  Row: {
+                    "assignee_employee_id": string | null,"assignee_user_id": string | null,"code": string,"completed_at": string | null,"created_at": string,"created_by": string | null,"description": string | null,"due_date": string | null,"finding_id": string | null,"id": string,"organization_id": string,"priority": number,"project_id": string,"recommendation_id": string | null,"stage": string,"status": string,"title": string,"updated_at": string,"visible_to_client": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignee_employee_id"?: string | null,"assignee_user_id"?: string | null,"code"?: string,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_date"?: string | null,"finding_id"?: string | null,"id"?: string,"organization_id": string,"priority"?: number,"project_id": string,"recommendation_id"?: string | null,"stage"?: string,"status"?: string,"title": string,"updated_at"?: string,"visible_to_client"?: boolean
+                  }
+                  Update: {
+                    "assignee_employee_id"?: string | null,"assignee_user_id"?: string | null,"code"?: string,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_date"?: string | null,"finding_id"?: string | null,"id"?: string,"organization_id"?: string,"priority"?: number,"project_id"?: string,"recommendation_id"?: string | null,"stage"?: string,"status"?: string,"title"?: string,"updated_at"?: string,"visible_to_client"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_organization_id_assignee_employee_id_fkey"
+      columns: ["organization_id","assignee_employee_id"]
+isOneToOne: false
+      referencedRelation: "employees"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "tasks_organization_id_finding_id_fkey"
+      columns: ["organization_id","finding_id"]
+isOneToOne: false
+      referencedRelation: "findings"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "tasks_organization_id_finding_id_fkey"
+      columns: ["organization_id","finding_id"]
+isOneToOne: false
+      referencedRelation: "v_finding_chain"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "tasks_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_organization_id_project_id_fkey"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "tasks_organization_id_recommendation_id_fkey"
+      columns: ["organization_id","recommendation_id"]
+isOneToOne: false
+      referencedRelation: "recommendations"
       referencedColumns: ["organization_id","id"]
     }
                   ]
@@ -1327,13 +1703,22 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "accept_invitation":
+            "accept_deliverable":
+{ Args: { "p_deliverable": string }; Returns: undefined
+                           },
+"accept_invitation":
 { Args: { "p_invitation": string }; Returns: string
+                           },
+"assign_consultant":
+{ Args: { "p_project": string,"p_user": string }; Returns: undefined
                            },
 "concentration":
 { Args: { "p_days"?: number,"p_org": string }; Returns: {
               "amount": number,"code": string,"kind": string,"name": string,"party_id": string,"resource_id": string,"scope": string,"scope_share_of_total": number,"scope_total": number,"share": number
             }[]
+                           },
+"convert_lead":
+{ Args: { "p_lead": string,"p_owner_email"?: string }; Returns: string
                            },
 "create_finding_from_bottleneck":
 { Args: { "p_bottleneck": string,"p_org": string }; Returns: string
@@ -1342,7 +1727,7 @@ isOneToOne: false
 { Args: { "p_org": string,"p_signal_key": string }; Returns: string
                            },
 "create_organization":
-{ Args: { "p_employee_count_range"?: string,"p_industry"?: string,"p_is_demo"?: boolean,"p_name": string }; Returns: {
+{ Args: { "p_employee_count_range"?: string,"p_industry"?: string,"p_is_demo"?: boolean,"p_kind"?: string,"p_name": string }; Returns: {
               "address": string | null,
 "archived_at": string | null,
 "created_at": string,
@@ -1367,6 +1752,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"create_project":
+{ Args: { "p_budget"?: number,"p_client": string,"p_end"?: string,"p_name": string,"p_objectives"?: string,"p_package": string,"p_scope"?: string,"p_start"?: string }; Returns: string
+                           },
 "customer_margin":
 { Args: { "p_from": string,"p_org": string,"p_to"?: string }; Returns: {
               "code": string,"cost": number,"customer_id": string,"margin": number,"margin_pct": number,"name": string,"revenue": number,"sales_count": number
@@ -1380,10 +1768,19 @@ isOneToOne: false
               "amount": number,"basis": string,"data_ref": Json,"detail": string,"finding_id": string,"kind": string,"principle": number,"resource_id": string,"severity": number,"signal_key": string,"title": string
             }[]
                            },
+"generate_report":
+{ Args: { "p_project": string,"p_summary"?: string }; Returns: string
+                           },
+"handover_project":
+{ Args: { "p_note": string,"p_project": string }; Returns: number
+                           },
 "inventory_aging":
 { Args: { "p_as_of"?: string,"p_org": string }; Returns: {
               "age_days": number,"product_id": string,"quantity": number,"receipt_date": string,"value": number,"warehouse_id": string
             }[]
+                           },
+"invite_client_owner":
+{ Args: { "p_client": string,"p_email": string }; Returns: undefined
                            },
 "monthly_flows":
 { Args: { "p_months"?: number,"p_org": string }; Returns: {
@@ -1394,6 +1791,9 @@ isOneToOne: false
 { Args: { "p_from": string,"p_org": string,"p_to"?: string }; Returns: {
               "category": string,"code": string,"cost": number,"last_sale": string,"margin": number,"margin_pct": number,"name": string,"product_id": string,"qty_sold": number,"revenue": number,"unit": string
             }[]
+                           },
+"publish_report":
+{ Args: { "p_report": string }; Returns: undefined
                            },
 "purchase_prices":
 { Args: { "p_months"?: number,"p_org": string }; Returns: {
@@ -1407,6 +1807,9 @@ isOneToOne: false
                            },
 "register_employee_as_resource":
 { Args: { "p_employee": string }; Returns: string
+                           },
+"remove_consultant":
+{ Args: { "p_project": string,"p_user": string }; Returns: undefined
                            },
 "save_decision":
 { Args: { "p": Json,"p_evidence_ids"?: (string)[],"p_id": string,"p_org": string,"p_recommendation_ids"?: (string)[] }; Returns: string
@@ -1422,6 +1825,9 @@ isOneToOne: false
                            },
 "save_transaction":
 { Args: { "p": Json,"p_id": string,"p_lines": Json,"p_org": string }; Returns: string
+                           },
+"set_diagnostic_edit":
+{ Args: { "p_allow": boolean,"p_org": string,"p_user": string }; Returns: undefined
                            },
 "working_capital":
 { Args: { "p_as_of"?: string,"p_days"?: number,"p_org": string }; Returns: Json

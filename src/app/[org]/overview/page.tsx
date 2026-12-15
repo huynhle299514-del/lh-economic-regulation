@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, CheckCircle2, FileSearch, Gavel, Network, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org";
+import { CommandCenter } from "@/features/consulting/command-center";
 import { EmptyState, NotAvailable, PageHeader, StatusBadge } from "@/components/common";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -63,6 +64,7 @@ const STAGES: Record<string, { vi: string; en: string }> = {
 export default async function Overview({ params }: { params: Promise<{ org: string }> }) {
   const { org: slug } = await params;
   const ctx = await getOrgContext(slug);
+  if (ctx.isConsultancy) return <CommandCenter ctx={ctx} />;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("dashboard_summary", { p_org: ctx.org.id });
   if (error) throw error;
