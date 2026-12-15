@@ -18,7 +18,7 @@
 | PostgreSQL | v16 client and server binaries present | Can run raw SQL tests; Supabase local stack preferred. |
 | Docker | Installed (29.x); daemon not running by default but starts with sudo | Required for `supabase start` (local Postgres + Auth + Storage). |
 | Supabase CLI / Vercel CLI | Not installed | Install as dev dependency (`supabase` npm package). |
-| Latest package versions checked | next 16.5, react 19.3, tailwindcss 4.3, @supabase/supabase-js 2.120, @supabase/ssr 0.12, supabase CLI 3.6, recharts 3.11, @xyflow/react 13.1, next-intl 4.17, zod 4.6 | Pin these at scaffold time. |
+| Latest package versions checked | next 16.5, react 19.3, tailwindcss 4.3, @supabase/supabase-js 2.120, @supabase/ssr 0.12, supabase CLI 3.6, recharts 3.11, @xyflow/react 13.1, zod 4.6 | Pin these at scaffold time. |
 
 **Note:** this cloud workspace is temporary; code must be pushed to a Git repository to persist.
 
@@ -29,7 +29,7 @@
 | Concern | Choice | Rationale |
 |---|---|---|
 | Framework | **Next.js (App Router) + TypeScript (strict)** | Spec preference; server components keep data access server-side. |
-| UI | **Tailwind CSS v4 + shadcn/ui** | Spec preference; owned components, no runtime lock-in. |
+| UI | **Tailwind CSS v4 + shadcn-style components on Radix primitives** (`src/components/ui`) | Owned components, no runtime lock-in. Written by hand in the shadcn/ui pattern because the shadcn registry was unreachable from the build environment. |
 | Charts | **Recharts** | Spec preference. |
 | Dependency graph | **@xyflow/react (React Flow)** | Interactive node/edge graph for Module 1; MIT licensed. |
 | Database | **Supabase PostgreSQL** | Spec preference; RLS gives DB-enforced tenant isolation. |
@@ -37,8 +37,8 @@
 | File storage | **Supabase Storage**, private bucket, path prefixed by `organization_id` | Client-isolated evidence storage. |
 | Data access | **supabase-js** with generated TypeScript types; SQL migrations via Supabase CLI | One source of truth (SQL), RLS applies to every query. No ORM layer to keep in sync. |
 | Validation | **zod** schemas shared by forms and server actions | Same rules client + server. |
-| Forms | react-hook-form + zod resolver | Standard with shadcn/ui. |
-| i18n | **next-intl**, `vi` default, `en` secondary labels | Vietnamese primary, clean English code. |
+| Forms | Server actions + `useActionState`; zod validates on the server and field errors come back to the form | Fewer client dependencies; the server is the single source of validation. |
+| i18n | **Typed vi/en label dictionary** (`src/lib/labels.ts`), Vietnamese primary, English as secondary text | Phase 1 ships Vietnamese only, so a full i18n framework was not needed. Moving to next-intl later is a mechanical change. |
 | Testing | Vitest (unit), pgTAP or SQL tests via Supabase CLI (RLS & constraints), Playwright (E2E) | Isolation and evidence rules are tested at the DB level. |
 | Hosting | Vercel (or Cloudflare / small VPS) + Supabase hosted | Free tiers for development; see open question Q4 for commercial use. |
 | AI (Phase 4) | Claude API behind an adapter; pgvector for embeddings | Additive; never writes facts directly (Section 7). |
@@ -117,14 +117,14 @@ lh-economic-regulation/
 │   │   │   └── (consultant)/     # Phase 3: leads, packages, projects, audit
 │   │   └── onboarding/           # create first organization
 │   ├── features/                 # per-domain components/actions/schemas
-│   ├── lib/{db,domain,i18n,auth}/
-│   ├── components/ui/            # shadcn/ui
-│   └── messages/{vi,en}.json
+│   ├── lib/                      # supabase clients, org context, labels, format, actions helpers
+│   ├── components/{ui,shell}/    # shadcn-style primitives, app shell
+│   └── proxy.ts                  # session refresh + auth redirect (Next 16 proxy)
 └── tests/e2e/                    # Playwright
 ```
 
 ### 4.3 Routing and tenancy in the URL
-- Tenant-scoped routes live under `/[orgSlug]/…`. Middleware resolves the slug to an organization the user is a member of; otherwise 404 (never 403, to avoid confirming existence).
+- Tenant-scoped routes live under `/[orgSlug]/…`. `[org]/layout.tsx` (via `getOrgContext`) resolves the slug to an organization the user is a member of; otherwise 404 (never 403, to avoid confirming existence).
 - RLS remains the real guard; the URL only selects which tenant the user is viewing.
 
 ### 4.4 Module → route → principle map
@@ -185,8 +185,8 @@ Sensitivity: findings/evidence/reports carry `visibility` ∈ {`internal`, `clie
 2. **Missing data is explicit:** metric functions return `NULL` with a reason code when inputs are missing; the UI renders "Chưa có dữ liệu (Not available)" — never zero, never an estimate.
 3. **Epistemic labels everywhere:** `assertion_type` on findings, `verification_status` on evidence, `basis` (actual/estimate/forecast) on numeric records. Badges use the same colours app-wide.
 4. **Evidence chain enforced in DB** (constraint triggers, see DATABASE_DESIGN §6).
-5. **Status machines** for findings, recommendations, decisions are defined once in `lib/domain` and mirrored by a DB transition check.
-6. **Human-readable IDs:** per-organization sequential codes (`EV-0001`, `FD-0001`, `RC-0001`, `DC-0001`).
+5. **Status machines** for findings, recommendations, decisions are enforced by DB triggers (`20261215000300_chain_rules.sql`); the UI only offers the moves the DB accepts.
+6. **Human-readable IDs:** per-organization sequential codes with Vietnamese prefixes: `NL-0001` resource, `TL` document, `BC` evidence, `PH` finding, `KN` recommendation, `QD` decision, `KQ` outcome.
 7. **Soft archive** (`archived_at`) instead of hard delete for chain entities, so traceability never breaks.
 8. **Time:** store `timestamptz` (UTC); display Asia/Ho_Chi_Minh. Money: `numeric(18,2)` + `currency` (default VND).
 

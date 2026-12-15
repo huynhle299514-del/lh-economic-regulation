@@ -98,7 +98,7 @@ data_origin      text not null default 'manual'
 unique (organization_id, id)                           -- target for composite FKs
 ```
 
-Chain entities additionally have `code text not null` (unique per org, e.g. `EV-0001`) and `archived_at timestamptz`.
+Chain entities additionally have `code text not null` (unique per org, e.g. `BC-0001` for evidence) and `archived_at timestamptz`.
 
 - Names: `snake_case`, plural tables, `<entity>_id` FKs, link tables `<a>_<b>` in chain order.
 - Money: `numeric(18,2)` + `currency char(3) default 'VND'`. Quantities: `numeric(18,4)`.
@@ -244,7 +244,7 @@ Typed tables that link back to `resources` via nullable unique `resource_id`:
 | `decision_recommendations` | **P1** | decision_id, recommendation_id (optional) |
 | `outcomes` | **P1** | decision_id, expected_outcome, actual_outcome, expected_value / actual_value (numeric, nullable) + unit, variance (generated), measured_at, lessons_learned, verification_status, verified_by |
 | `outcome_evidence` | P4 (reserved name) | outcome_id, evidence_id — for outcome verification |
-| `tasks` | **P1** (minimal) | title, description, assignee_employee_id, due_date, status ∈ {todo, doing, blocked, done}, recommendation_id, decision_id, finding_id, project_id (P3), parent_task_id |
+| `tasks` | **P3** (deferred from P1; recommendation/decision follow-up is tracked through decision status and outcomes for now) | title, description, assignee_employee_id, due_date, status ∈ {todo, doing, blocked, done}, recommendation_id, decision_id, finding_id, project_id (P3), parent_task_id |
 
 ### 5.5 Economic data (Modules 3 & 4) — Phase 2
 
@@ -360,4 +360,20 @@ Partition by month when volume requires (P4); no schema change for callers.
 
 ## 10. Phase 1 table list (to be created first)
 
-`organizations`, `profiles`, `memberships`, `org_counters`, `departments`, `employees`, `resource_categories`, `resources`, `resource_dependencies`, `documents`, `evidence`, `evidence_resources`, `findings`, `finding_evidence`, `finding_resources`, `recommendations`, `recommendation_findings`, `decisions`, `decision_evidence`, `decision_recommendations`, `outcomes`, `tasks`, `status_transitions`, `audit_logs` — plus helper functions, RLS policies, chain triggers, `v_finding_chain`, dashboard views.
+`organizations`, `profiles`, `memberships`, `org_counters`, `departments`, `employees`, `resource_categories`, `resources`, `resource_dependencies`, `documents`, `evidence`, `evidence_resources`, `findings`, `finding_evidence`, `finding_resources`, `recommendations`, `recommendation_findings`, `decisions`, `decision_evidence`, `decision_recommendations`, `outcomes`, `organization_invitations`, `audit_logs` (`tasks` and `status_transitions` deferred: status history is read from `audit_logs`) — plus helper functions, RLS policies, chain triggers, `v_finding_chain`, dashboard views.
+
+
+## 13. As built in Phase 1 (2026-12-15)
+
+Migrations in `supabase/migrations/`:
+
+| File | Contents |
+|---|---|
+| `20261215000100_tenancy.sql` | organizations, profiles, memberships, organization_invitations, role helpers (`app.is_member/has_role/can_write/can_govern`), per-org codes, audit log |
+| `20261215000200_core_entities.sql` | departments, employees, resource_categories, resources, resource_dependencies, documents, evidence, findings, recommendations, decisions, outcomes and their link tables |
+| `20261215000300_chain_rules.sql` | evidence-chain constraint triggers, finding/decision status machines, verification rules |
+| `20261215000400_security_and_rpc.sql` | RLS policies, storage bucket `evidence`, `create_organization`, `accept_invitation`, `save_evidence/finding/recommendation/decision` RPCs |
+| `20261215000500_dashboard.sql` | `v_finding_chain`, `v_resource_risk`, `dashboard_summary(org)` |
+| `20261215000600_demo_seed.sql` | `app.seed_demo(org)`: fictional Vietnamese SME, every row `data_origin='seed'`, only into `is_demo` orgs |
+
+Differences from the plan above: codes use Vietnamese prefixes (NL, TL, BC, PH, KN, QD, KQ); `tasks` and `status_transitions` are deferred; `organization_invitations` was added. Roles that may write: owner, admin, editor, consultant. Roles that may verify, approve and delete: owner, admin, consultant.

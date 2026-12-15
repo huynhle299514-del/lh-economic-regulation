@@ -48,9 +48,9 @@ Inventory/transactions/prices/financial metrics (Phase 2) · RACI, workflow runs
 
 | Step | Work | Done when |
 |---|---|---|
-| 1 | Scaffold: Next.js + TS strict + Tailwind v4 + shadcn/ui + next-intl + Supabase local; lint/format; CI (lint, typecheck, unit, DB tests) | `pnpm dev` shows a page; CI green |
+| 1 | Scaffold: Next.js + TS strict + Tailwind v4 + shadcn-style components + Supabase local; lint/format; CI (lint, typecheck, unit, DB tests) | `pnpm dev` shows a page; CI green |
 | 2 | Migrations: tenancy, helper functions, RLS, audit trigger, counters | DB tests prove user A cannot read/write org B |
-| 3 | Migrations: departments, employees, resources, dependencies, documents, evidence, findings, recommendations, decisions, outcomes, tasks, link tables, chain triggers, views | DB tests for every chain rule pass |
+| 3 | Migrations: departments, employees, resources, dependencies, documents, evidence, findings, recommendations, decisions, outcomes, link tables, chain triggers, views | DB tests for every chain rule pass |
 | 4 | Auth pages + onboarding (create organization) + org switcher + app shell + i18n | New user can sign up and land in their new org |
 | 5 | Resources + departments + employees CRUD; dependency editor + graph | Acceptance: register resources and dependencies |
 | 6 | Evidence registry + uploads + verification | Evidence with file stored under org path |
@@ -130,3 +130,10 @@ Roughly 3–5 focused working weeks for one developer with AI assistance; steps 
 - No feature claims an integration is connected unless a real credential passed a health check.
 - Demo orgs are the only place demo data exists.
 - Vietnamese copy reviewed by the owner before each phase release.
+
+
+## Phase 1 status (2026-12-15): functional and verified
+
+- Database tests: 15/15 pass (`pnpm test:db`): isolation, composite FKs, codes, every chain rule, role limits, full workflow, audit, demo seed.
+- Browser tests: 9/9 desktop + 1 mobile pass (`pnpm test:e2e`): signup and org creation, department/employee CRUD, resource CRUD and dependencies with graph, the full Resource → Finding → Evidence → Recommendation → Decision → Outcome chain, dashboard counts from stored records, navigation across all modules, delete protection, cross-user 404, demo-org separation, mobile menu with no sideways scrolling.
+- Deferred to later phases on purpose: `tasks`, Market & Timing modules (placeholders say so), inventory and receivables tiles (shown as "Chưa có dữ liệu").

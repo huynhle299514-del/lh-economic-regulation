@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LH Economic Regulation System (Hệ thống Điều tiết Kinh tế)
 
-## Getting Started
+Vietnamese-first decision-support app for SMEs. It turns information into evidence-backed decisions:
+**Resource → Finding → Evidence → Recommendation → Decision → Outcome.**
 
-First, run the development server:
+- Phase 1, Evidence Core: done (see `docs/IMPLEMENTATION_ROADMAP.md`).
+- Planning docs: `docs/PRODUCT_MASTER_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_DESIGN.md`, `docs/IMPLEMENTATION_ROADMAP.md`.
+
+Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Postgres, Auth, Storage, RLS) · Recharts · React Flow · Vitest · Playwright.
+
+## Local setup
+
+You need Node 22+, pnpm 10+ and Docker (running).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm db:start            # starts local Supabase (Postgres, Auth, Storage) and applies migrations
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`pnpm db:start` prints an API URL and a publishable key. Put them into `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key from supabase start>
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then:
 
-## Learn More
+```bash
+pnpm dev                 # http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+Sign up, then create your company on the onboarding page. To explore with sample data, choose
+**"Tạo tổ chức dữ liệu mẫu"**: it creates a separate organization marked as demo, filled with a
+fictional Vietnamese building-materials trader. Demo data never appears in your real organization.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Local email (sign-up confirmation, password reset) is caught by Mailpit at http://127.0.0.1:54324.
+Email confirmation is off locally.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Database
 
-## Deploy on Vercel
+- Migrations: `supabase/migrations/` (the schema is plain SQL; RLS isolates every organization).
+- Reset the local database: `pnpm db:reset`.
+- Regenerate TypeScript types after a migration: `pnpm db:types`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tests
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm typecheck && pnpm lint
+pnpm test:db             # DB tests against local Supabase: isolation, evidence-chain rules, roles, demo seed
+pnpm test:e2e            # Playwright: desktop + mobile; starts `pnpm dev` if it is not running
+```
+
+Playwright uses its bundled Chromium. To use an installed Chrome instead, set
+`PW_CHROME_PATH=/usr/bin/google-chrome`. First run: `pnpm exec playwright install chromium`.
+
+## Deploy (hosted Supabase + Vercel)
+
+1. Create a Supabase project. Link and push the schema:
+   `pnpm exec supabase link --project-ref <ref>` then `pnpm exec supabase db push`.
+2. In Supabase Auth settings, set the Site URL to your app URL and add `<app-url>/auth/confirm` to redirect URLs.
+3. Create a Vercel project from this repo with the three `NEXT_PUBLIC_*` variables pointing to the hosted project.
+4. Never put the service-role key in the app; it is not used.
+
+## Rules the app enforces
+
+- A finding cannot leave "Phát hiện" (detected) without active evidence; a finding marked as fact needs verified evidence.
+- A recommendation needs at least one finding; a decision beyond draft needs at least one piece of evidence.
+- Only owners, admins and consultants can verify, approve and delete. Editors can create and edit.
+- Missing data shows as "Chưa có dữ liệu" (not available), never as zero.
