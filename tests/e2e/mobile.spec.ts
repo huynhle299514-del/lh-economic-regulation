@@ -21,6 +21,7 @@ test("mobile: menu navigation and pages fit the screen", async ({ page }) => {
     ["timing", "Tích lũy & Thời điểm"],
     ["data", "Dữ liệu kinh doanh"],
     ["decisions", "Quyết định"],
+    ["intelligence", "Phân tích AI"],
     ["overview", "Tổng quan"],
   ]) {
     await page.getByRole("button", { name: "Mở menu" }).click();

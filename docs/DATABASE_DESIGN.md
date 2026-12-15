@@ -421,3 +421,20 @@ All changes are additive: Phase 1–2 tables keep working without a project.
 - Select on findings, evidence and recommendations requires `visibility = 'client'` or a consultant; writes to project-linked records require `can_edit_diagnostics`.
 - A published report is frozen (`trg_report_frozen`); publishing supersedes the previous version of that project.
 - Only client owners/admins accept deliverables. Invitations can never grant `owner` except through `convert_lead`/`invite_client_owner`.
+
+## 16. As built in Phase 4 (2026-12-18)
+
+All changes are additive. The planned `integrations`, `source_records`, `processing_jobs` and embedding tables (§5.7) are **not** built yet: Phase 4 analyses records already in the system.
+
+| File | Contents |
+|---|---|
+| `20261218000100_intelligence.sql` | `pg_trgm`; `documents.category` + `category_source`; `data_origin <> 'ai'` checks on transactions, inventory_movements, financial_records, kpi_values, outcomes; trigger keeping AI evidence unverified; tables `ai_settings` (owner-only, authorization stamped by trigger), `ai_runs`, `ai_suggestions` (AI-codes, label `ai_hypothesis`, unique fingerprint per org, frozen content), `ai_suggestion_sources` (source must exist in the same org: `app.ai_source_exists`); deferred check that every suggestion has a source; RLS (`app.can_see_ai`) |
+| `20261218000200_intelligence_rpc.sql` | Vietnamese number helpers, `ai_candidates(org, analysis, project)` for duplicate, missing_info, dependency, imbalance, historical, outcome, recommendation, report_summary; `record_ai_suggestion(run, jsonb)`; `review_ai_suggestion(id, accept, note)` |
+
+**Rules enforced in the database**
+
+- A suggestion cannot be saved without at least one claim, each claim citing at least one source, and each source existing in the same organization.
+- A fingerprint is suggested once per organization: pending, accepted or rejected suggestions are never proposed again.
+- Suggestions cannot be edited; only `review_ai_suggestion` changes their status, once. Rejecting needs a reason.
+- Reviewers: owner, admin or consultant; project-linked suggestions and report summaries need a consultant. Accepted findings are `hypothesis`, `data_origin = 'ai'`, with `unverified` evidence; accepted recommendations are `proposed`.
+- `ai_settings.provider = 'anthropic'` requires `external_allowed`, a recorded authorizer and time, and a scope note; only the owner can write it. Turning it off clears the authorization.

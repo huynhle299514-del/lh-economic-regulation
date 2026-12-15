@@ -36,6 +36,15 @@ type Ch = {
 export type ReportContent = {
   project: { code: string; name: string; package: string; client: string; stage: string; start_date: string; end_date: string | null };
   chapters: Ch[];
+  /** AI-assisted summary, added only after a consultant approved it */
+  ai_summary?: {
+    code: string;
+    claims: { text: string; sources: { type: string; id: string }[] }[];
+    provider: string;
+    model: string | null;
+    approved_by: string;
+    approved_at: string;
+  };
 };
 
 /**
@@ -67,6 +76,21 @@ export function ReportView({
 
       <Chapter ch={ch1}>
         {ch1.summary ? <p className="whitespace-pre-line text-sm leading-relaxed">{ch1.summary}</p> : <p className="text-sm text-muted-foreground">Chưa có tóm tắt.</p>}
+        {c.ai_summary && (
+          <section aria-label="Tóm tắt do AI hỗ trợ" className="mt-4 rounded-md border border-violet-200 bg-violet-50/50 p-3">
+            <p className="text-xs font-medium text-violet-900">
+              Tóm tắt do AI hỗ trợ ({c.ai_summary.code}, {c.ai_summary.provider === "anthropic" ? `Claude · ${c.ai_summary.model}` : "bộ phân tích nội bộ"}) · đã được{" "}
+              {c.ai_summary.approved_by} duyệt lúc {fmtDateTime(c.ai_summary.approved_at)}
+            </p>
+            <ul className="mt-2 grid list-disc gap-1 pl-5 text-sm">
+              {c.ai_summary.claims.map((cl, i) => (
+                <li key={i}>
+                  {cl.text} <span className="text-xs text-muted-foreground">({cl.sources.length} nguồn)</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Stat label="Phát hiện" value={ch1.stats?.findings} />
           <Stat label="Mức nghiêm trọng cao (4–5)" value={ch1.stats?.high_severity} />

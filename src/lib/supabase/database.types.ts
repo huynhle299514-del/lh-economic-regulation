@@ -43,6 +43,104 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ai_runs": {
+                  Row: {
+                    "analyses": (string)[],"error": string | null,"external": boolean,"finished_at": string | null,"id": string,"model": string | null,"organization_id": string,"project_id": string | null,"prompt_version": string,"provider": string,"sent_summary": Json | null,"started_at": string,"started_by": string | null,"stats": NonNullable<Json>,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "analyses": (string)[],"error"?: string | null,"external"?: boolean,"finished_at"?: string | null,"id"?: string,"model"?: string | null,"organization_id": string,"project_id"?: string | null,"prompt_version": string,"provider": string,"sent_summary"?: Json | null,"started_at"?: string,"started_by"?: string | null,"stats"?: NonNullable<Json>,"status"?: string
+                  }
+                  Update: {
+                    "analyses"?: (string)[],"error"?: string | null,"external"?: boolean,"finished_at"?: string | null,"id"?: string,"model"?: string | null,"organization_id"?: string,"project_id"?: string | null,"prompt_version"?: string,"provider"?: string,"sent_summary"?: Json | null,"started_at"?: string,"started_by"?: string | null,"stats"?: NonNullable<Json>,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_runs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_runs_organization_id_project_id_fkey"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"ai_settings": {
+                  Row: {
+                    "authorization_note": string | null,"authorized_at": string | null,"authorized_by": string | null,"external_allowed": boolean,"model": string | null,"organization_id": string,"provider": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "authorization_note"?: string | null,"authorized_at"?: string | null,"authorized_by"?: string | null,"external_allowed"?: boolean,"model"?: string | null,"organization_id": string,"provider"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "authorization_note"?: string | null,"authorized_at"?: string | null,"authorized_by"?: string | null,"external_allowed"?: boolean,"model"?: string | null,"organization_id"?: string,"provider"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_settings_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_suggestion_sources": {
+                  Row: {
+                    "organization_id": string,"source_id": string,"source_type": string,"suggestion_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "organization_id": string,"source_id": string,"source_type": string,"suggestion_id": string
+                  }
+                  Update: {
+                    "organization_id"?: string,"source_id"?: string,"source_type"?: string,"suggestion_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_suggestion_sources_organization_id_suggestion_id_fkey"
+      columns: ["organization_id","suggestion_id"]
+isOneToOne: false
+      referencedRelation: "ai_suggestions"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"ai_suggestions": {
+                  Row: {
+                    "analysis": string,"body": string | null,"claims": NonNullable<Json>,"code": string,"confidence": number | null,"created_at": string,"fingerprint": string,"id": string,"label": string,"model": string | null,"organization_id": string,"project_id": string | null,"proposal": NonNullable<Json>,"provider": string,"result_id": string | null,"result_type": string | null,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"run_id": string,"severity": number | null,"status": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "analysis": string,"body"?: string | null,"claims": NonNullable<Json>,"code"?: string,"confidence"?: number | null,"created_at"?: string,"fingerprint": string,"id"?: string,"label"?: string,"model"?: string | null,"organization_id": string,"project_id"?: string | null,"proposal"?: NonNullable<Json>,"provider": string,"result_id"?: string | null,"result_type"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"run_id": string,"severity"?: number | null,"status"?: string,"title": string
+                  }
+                  Update: {
+                    "analysis"?: string,"body"?: string | null,"claims"?: NonNullable<Json>,"code"?: string,"confidence"?: number | null,"created_at"?: string,"fingerprint"?: string,"id"?: string,"label"?: string,"model"?: string | null,"organization_id"?: string,"project_id"?: string | null,"proposal"?: NonNullable<Json>,"provider"?: string,"result_id"?: string | null,"result_type"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"run_id"?: string,"severity"?: number | null,"status"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_suggestions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_suggestions_organization_id_project_id_fkey"
+      columns: ["organization_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "ai_suggestions_organization_id_run_id_fkey"
+      columns: ["organization_id","run_id"]
+isOneToOne: false
+      referencedRelation: "ai_runs"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
                 },"audit_logs": {
                   Row: {
                     "action": string,"actor_kind": string,"actor_user_id": string | null,"changes": Json | null,"id": number,"occurred_at": string,"organization_id": string,"record_id": string | null,"record_label": string | null,"table_name": string
@@ -333,14 +431,14 @@ isOneToOne: false
                   ]
                 },"documents": {
                   Row: {
-                    "archived_at": string | null,"code": string,"content_hash": string | null,"created_at": string,"created_by": string | null,"data_origin": string,"department_id": string | null,"description": string | null,"doc_type": string,"document_date": string | null,"external_url": string | null,"file_name": string | null,"id": string,"last_reviewed_at": string | null,"mime_type": string | null,"organization_id": string,"owner_employee_id": string | null,"project_id": string | null,"resource_id": string | null,"size_bytes": number | null,"source_system": string | null,"storage_path": string | null,"title": string,"updated_at": string,"valid_until": string | null
+                    "archived_at": string | null,"category": string | null,"category_source": string | null,"code": string,"content_hash": string | null,"created_at": string,"created_by": string | null,"data_origin": string,"department_id": string | null,"description": string | null,"doc_type": string,"document_date": string | null,"external_url": string | null,"file_name": string | null,"id": string,"last_reviewed_at": string | null,"mime_type": string | null,"organization_id": string,"owner_employee_id": string | null,"project_id": string | null,"resource_id": string | null,"size_bytes": number | null,"source_system": string | null,"storage_path": string | null,"title": string,"updated_at": string,"valid_until": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"code"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"doc_type"?: string,"document_date"?: string | null,"external_url"?: string | null,"file_name"?: string | null,"id"?: string,"last_reviewed_at"?: string | null,"mime_type"?: string | null,"organization_id": string,"owner_employee_id"?: string | null,"project_id"?: string | null,"resource_id"?: string | null,"size_bytes"?: number | null,"source_system"?: string | null,"storage_path"?: string | null,"title": string,"updated_at"?: string,"valid_until"?: string | null
+                    "archived_at"?: string | null,"category"?: string | null,"category_source"?: string | null,"code"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"doc_type"?: string,"document_date"?: string | null,"external_url"?: string | null,"file_name"?: string | null,"id"?: string,"last_reviewed_at"?: string | null,"mime_type"?: string | null,"organization_id": string,"owner_employee_id"?: string | null,"project_id"?: string | null,"resource_id"?: string | null,"size_bytes"?: number | null,"source_system"?: string | null,"storage_path"?: string | null,"title": string,"updated_at"?: string,"valid_until"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"code"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"doc_type"?: string,"document_date"?: string | null,"external_url"?: string | null,"file_name"?: string | null,"id"?: string,"last_reviewed_at"?: string | null,"mime_type"?: string | null,"organization_id"?: string,"owner_employee_id"?: string | null,"project_id"?: string | null,"resource_id"?: string | null,"size_bytes"?: number | null,"source_system"?: string | null,"storage_path"?: string | null,"title"?: string,"updated_at"?: string,"valid_until"?: string | null
+                    "archived_at"?: string | null,"category"?: string | null,"category_source"?: string | null,"code"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_origin"?: string,"department_id"?: string | null,"description"?: string | null,"doc_type"?: string,"document_date"?: string | null,"external_url"?: string | null,"file_name"?: string | null,"id"?: string,"last_reviewed_at"?: string | null,"mime_type"?: string | null,"organization_id"?: string,"owner_employee_id"?: string | null,"project_id"?: string | null,"resource_id"?: string | null,"size_bytes"?: number | null,"source_system"?: string | null,"storage_path"?: string | null,"title"?: string,"updated_at"?: string,"valid_until"?: string | null
                   }
                   Relationships: [
                     {
@@ -1709,6 +1807,11 @@ isOneToOne: false
 "accept_invitation":
 { Args: { "p_invitation": string }; Returns: string
                            },
+"ai_candidates":
+{ Args: { "p_analysis": string,"p_org": string,"p_project"?: string }; Returns: {
+              "body": string,"claims": Json,"confidence": number,"fingerprint": string,"proposal": Json,"severity": number,"title": string
+            }[]
+                           },
 "assign_consultant":
 { Args: { "p_project": string,"p_user": string }; Returns: undefined
                            },
@@ -1805,11 +1908,17 @@ isOneToOne: false
               "code": string,"credit_limit": number,"credit_terms_days": number,"customer_id": string,"max_days_overdue": number,"name": string,"not_due": number,"open_invoices": number,"outstanding": number,"overdue_1_30": number,"overdue_31_60": number,"overdue_61_90": number,"overdue_90_plus": number
             }[]
                            },
+"record_ai_suggestion":
+{ Args: { "p": Json,"p_run": string }; Returns: string
+                           },
 "register_employee_as_resource":
 { Args: { "p_employee": string }; Returns: string
                            },
 "remove_consultant":
 { Args: { "p_project": string,"p_user": string }; Returns: undefined
+                           },
+"review_ai_suggestion":
+{ Args: { "p_accept": boolean,"p_id": string,"p_note"?: string }; Returns: string
                            },
 "save_decision":
 { Args: { "p": Json,"p_evidence_ids"?: (string)[],"p_id": string,"p_org": string,"p_recommendation_ids"?: (string)[] }; Returns: string

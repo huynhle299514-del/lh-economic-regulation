@@ -11,6 +11,7 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { ConfirmAction } from "@/components/forms";
 import { docTypes, label } from "@/lib/labels";
 import { fmtDate } from "@/lib/format";
+import { DOC_CATEGORY_LABEL, type DocCategory } from "@/features/intelligence/types";
 import { EvidenceTabs } from "@/features/evidence/tabs";
 import { DocumentDialog } from "@/features/evidence/document-dialog";
 import { deleteDocument } from "@/features/evidence/actions";
@@ -61,7 +62,17 @@ export default async function DocumentsPage({ params }: { params: Promise<{ org:
                       <span className="font-medium">{d.title}</span>
                       {d.description && <p className="text-xs text-muted-foreground">{d.description}</p>}
                     </TD>
-                    <TD className="text-xs">{label(docTypes, d.doc_type).vi}</TD>
+                    <TD className="text-xs">
+                      {label(docTypes, d.doc_type).vi}
+                      {d.category && (
+                        <div>
+                          <Badge tone="violet" title={d.category_source === "ai_reviewed" ? "Phân loại do AI gợi ý, đã được duyệt" : undefined}>
+                            {DOC_CATEGORY_LABEL[d.category as DocCategory] ?? d.category}
+                            {d.category_source === "ai_reviewed" && " · AI"}
+                          </Badge>
+                        </div>
+                      )}
+                    </TD>
                     <TD className="text-xs">{d.source_system ?? "—"}</TD>
                     <TD className="text-xs">{d.owner?.full_name ?? "—"}</TD>
                     <TD className="text-xs whitespace-nowrap">

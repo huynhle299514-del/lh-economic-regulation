@@ -16,6 +16,7 @@ import {
   Network,
   Scale,
   Settings,
+  Sparkles,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -39,6 +40,7 @@ export const NAV: NavItem[] = [
   { href: "evidence", vi: "Thông tin & Bằng chứng", en: "Information & Evidence", icon: FileSearch, match: ["documents"] },
   { href: "data", vi: "Dữ liệu kinh doanh", en: "Business Data", icon: Database },
   { href: "decisions", vi: "Quyết định", en: "Decisions", icon: Gavel },
+  { href: "intelligence", vi: "Phân tích AI", en: "AI Intelligence", icon: Sparkles },
   { href: "reports", vi: "Báo cáo", en: "Reports", icon: FileText },
   { href: "settings", vi: "Cài đặt", en: "Settings", icon: Settings },
 ];

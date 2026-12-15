@@ -180,6 +180,24 @@ test("the diagnostic report is generated, traceable and published", async () => 
   await expect(lh.getByRole("group", { name: "Phát hiện" })).toContainText("1");
   await expect(lh.getByText("Dùng một sổ đơn hàng chung")).toBeVisible();
   await expect(lh.getByText("Dựa trên phát hiện:")).toBeVisible();
+
+  // Phase 4 link: an AI-assisted summary, run for this project and approved by the consultant, goes into the draft
+  const reportUrl = lh.url();
+  await lh.goto(`/${clientSlug}/intelligence`);
+  await selectByText(lh.getByLabel("Phạm vi dự án tư vấn"), /Kiểm toán thông tin 2027/);
+  await lh.getByRole("checkbox", { name: /Tóm tắt báo cáo chẩn đoán/ }).check();
+  await lh.getByRole("button", { name: "Chạy phân tích" }).click();
+  await expectToast(lh, /Đã phân tích xong: \d+ gợi ý mới/);
+  await lh.goto(`/${clientSlug}/intelligence?analysis=report_summary`);
+  const ai = lh.locator("div.rounded-lg").filter({ hasText: "Tóm tắt chẩn đoán do AI hỗ trợ" }).first();
+  await expect(ai).toContainText("Kiểm toán thông tin 2027");
+  await expect(ai).toContainText(/ghi nhận 1 phát hiện/);
+  await ai.getByRole("button", { name: "Duyệt" }).click();
+  await (await dialog(lh)).getByRole("button", { name: "Duyệt" }).click();
+  await expectToast(lh, /Đã duyệt/);
+  await lh.goto(reportUrl);
+  await expect(lh.getByRole("region", { name: "Tóm tắt do AI hỗ trợ" })).toContainText(/đã được Tư Vấn LH duyệt/);
+
   await lh.getByRole("button", { name: "Phát hành cho khách hàng" }).click();
   const d = await dialog(lh);
   await d.getByRole("button", { name: "Phát hành" }).click();
@@ -227,7 +245,8 @@ test("client portal: the owner joins, sees the engagement and accepts the report
 
   await project.getByRole("link", { name: /CD-0001 · phiên bản 1/ }).click();
   await expect(owner.getByRole("heading", { name: /3\. Đánh giá khoảng trống và rủi ro/ })).toBeVisible();
-  await expect(owner.getByText("Đơn hàng ghi ở ba nơi khác nhau")).toBeVisible();
+  await expect(owner.getByText("Đơn hàng ghi ở ba nơi khác nhau").first()).toBeVisible();
+  await expect(owner.getByRole("region", { name: "Tóm tắt do AI hỗ trợ" })).toContainText(/ghi nhận 1 phát hiện/);
 
   // the access trail shows what the consultant opened
   await owner.goto(`/${clientSlug}/portal`);
@@ -249,7 +268,7 @@ test("handover closes the project and revokes the consultant's access", async ()
   await d.getByLabel("Nội dung bàn giao").fill("Đã bàn giao báo cáo chẩn đoán v1 và sổ bằng chứng.");
   await d.getByRole("button", { name: "Bàn giao và thu hồi quyền" }).click();
   await expect(lh).toHaveURL(new RegExp(`/${lhSlug}/projects\\?handover=`));
-  await expect(lh.getByRole("status")).toContainText("đã được thu hồi");
+  await expect(lh.getByRole("status").filter({ hasText: "đã được thu hồi" })).toBeVisible();
   await expect(lh.getByRole("row", { name: /Kiểm toán thông tin 2027/ })).toContainText("Đã bàn giao");
   await expect(lh.getByRole("link", { name: "Kiểm toán thông tin 2027" })).toHaveCount(0);
 

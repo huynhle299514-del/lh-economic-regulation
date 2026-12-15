@@ -160,6 +160,23 @@ Project workspace: `[org]/projects/[id]` with tabs Tổng quan (stage, team, cli
 
 Server actions call RPCs for every multi-step change (convert lead, create project, assign/remove consultant, generate/publish report, accept deliverable, handover), so the rules live in Postgres and RLS. The UI hides actions a role cannot perform, but the database refuses them anyway.
 
+### 4.6 Phase 4: AI Intelligence
+
+Route `[org]/intelligence` (sidebar "Phân tích AI", in business, client and consultant modes): suggestions with filters, `intelligence/[id]` (claims, sources, what approval does, provenance), `intelligence/runs` (run log, what was sent externally), `intelligence/settings` (owner-only provider authorization). Code: `src/features/intelligence`.
+
+```
+ analyzers (SQL, invoker: RLS applies)      provider (classify / extract / reword only)
+  ai_candidates(org, analysis, project)      LocalProvider (rules, default, nothing leaves)
+  document heuristics (documents.ts)         AnthropicProvider (Claude, @anthropic-ai/sdk)
+                 \                                /
+                  ---> evidence guard (validate.ts) ---> record_ai_suggestion ---> human review_ai_suggestion
+```
+
+- **Facts come only from stored records.** Each analyzer returns claims with their sources and the exact figures they quote. The evidence guard re-checks every number (Vietnamese formats, ratio × 100, display rounding), date, record code and quoted text in a claim against those figures; a claim that fails is dropped, and a candidate with no surviving claim (or an unsupported title) is not saved. Drops are counted in the run log.
+- **Providers are modular** (`providers/types.ts`). `selectProvider` uses the external provider only when `ai_settings` says the owner authorized it and `LH_AI_ANTHROPIC_API_KEY` is set; otherwise the built-in analyzer runs and the run records why. Adding another model means implementing `AIProvider` (classify, extract, compose) and registering it in `selectProvider`.
+- **What an external model sees:** document title, description and file name (for classification/extraction) and claim texts (for rewording), with emails, phone numbers and long identifiers redacted, and short references (`D1`, `F1`) instead of record ids. Its output must quote the input verbatim (classification), contain the date in the quote (extraction), or cite fact references whose figures cover every number (rewording); anything else falls back to the rule-based text. Calls use structured outputs, low effort and server-side refusal fallbacks.
+- **Approval paths:** detection results → hypothesis finding + unverified AI evidence; recommendation proposals → `proposed` recommendation linked to the cited finding; classification/extraction → document fields (only empty ones); report summary → the project's draft report (`content.ai_summary`, shown labelled with the approver's name). Project-linked suggestions are internal and need an LH consultant; others need an owner, admin or consultant.
+
 ---
 
 ## 5. Security and tenant isolation
@@ -224,11 +241,11 @@ interface SourceAdapter {
 ### 7.2 Background processing
 Phase 1–3: synchronous server actions. Phase 4: a job table (`processing_jobs`) polled by a worker (Supabase Edge Function cron or a small Node worker). No queue infrastructure until needed.
 
-### 7.3 AI boundary (Phase 4)
-- AI output is stored in `ai_suggestions` with `assertion_type = hypothesis`, model name, prompt version and input references.
-- A human must accept a suggestion to turn it into a finding/knowledge record/recommendation; the accepted record keeps a link to the suggestion.
-- AI can never mark evidence verified or a finding as `fact`.
-- Only client data from the active organization is sent to the model; usage recorded in `audit_logs`.
+### 7.3 AI boundary (Phase 4, as built)
+- AI output is stored in `ai_suggestions` (label always `ai_hypothesis`), with provider, model, prompt version (`ai_runs.prompt_version`) and the cited source records (`ai_suggestion_sources`).
+- A human must review a suggestion (`review_ai_suggestion`) to turn it into a record; the record keeps a link back (`result_type/result_id`, and the AI code in the evidence text and `data_ref`).
+- AI can never mark evidence verified, create a `fact` finding, or write transactions, inventory, financial records, KPI values or outcomes (check constraints on `data_origin`).
+- Only data of the active organization is read (RLS, invoker functions); an external model is called only when the owner authorized it **and** the server has a key. Every run is logged in `ai_runs`, with what was sent externally.
 
 ### 7.4 Reporting (Phase 3)
 Diagnostic reports are **snapshots**: generation copies the referenced findings/evidence/recommendations' current text into `report_items` so a delivered report never changes when the underlying records do, while still linking back to the live records.

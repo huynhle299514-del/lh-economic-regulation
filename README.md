@@ -6,6 +6,7 @@ Vietnamese-first decision-support app for SMEs. It turns information into eviden
 - Phase 1, Evidence Core: done.
 - Phase 2, Economic Regulation: done (business data, inventory ledger, margins, working capital and CCC, bottlenecks, signals, rebalancing, RACI, KPIs). Status and test evidence: `docs/IMPLEMENTATION_ROADMAP.md`.
 - Phase 3, LH Command Center: done (leads, clients, five configurable service packages, consulting projects through Discovery → Handover, audit workspace, tasks, deliverables, diagnostic reports, client portal, handover with access revocation).
+- Phase 4, AI Intelligence: done (ten analyses as cited, checked hypotheses; human approval; built-in analyzer by default, Claude only with the owner's authorization and a server key).
 - Planning docs: `docs/PRODUCT_MASTER_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_DESIGN.md`, `docs/IMPLEMENTATION_ROADMAP.md`.
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Postgres, Auth, Storage, RLS) · Recharts · React Flow · Vitest · Playwright.
@@ -41,6 +42,9 @@ fictional Vietnamese building-materials trader. Demo data never appears in your 
 To work as LH Services, choose **"Tạo không gian tư vấn"** on onboarding: it creates the LH workspace with the five service
 packages. Converting a lead creates the client's own workspace and an invitation for the business owner.
 
+Optional AI provider: set `LH_AI_ANTHROPIC_API_KEY` in `.env.local` (server-only), then the organization's owner authorizes it under
+**Phân tích AI → Cấu hình AI**. Without both, every analysis runs inside the app and nothing is sent out.
+
 Local email (sign-up confirmation, password reset) is caught by Mailpit at http://127.0.0.1:54324.
 Email confirmation is off locally.
 
@@ -54,7 +58,8 @@ Email confirmation is off locally.
 
 ```bash
 pnpm typecheck && pnpm lint
-pnpm test:db             # DB tests against local Supabase: isolation, evidence-chain rules, roles, demo seed
+pnpm test:db             # DB tests against local Supabase: isolation, evidence-chain rules, roles, demo seed, AI rules
+pnpm test:unit           # evidence guard, document heuristics, AI providers (no network)
 pnpm test:e2e            # Playwright: desktop + mobile; starts `pnpm dev` if it is not running
 ```
 
@@ -82,3 +87,4 @@ Playwright uses its bundled Chromium. To use an installed Chrome instead, set
 - Consultants see a client only through a project membership that expires; handover revokes it, and every grant, revocation and consultant page view is logged for the client.
 - Internal findings, evidence and recommendations are hidden from client users. Publishing a report makes the records it cites visible.
 - A project can be handed over only when every deliverable is accepted (by the client owner/admin) or waived.
+- AI suggestions are hypotheses: each claim cites source records of the same organization, and every figure in it is checked against those records. Only a person can approve one; AI never writes transactions, inventory, financial figures, KPI values or outcomes.

@@ -185,3 +185,22 @@ Roughly 3–5 focused working weeks for one developer with AI assistance; steps 
 - `supabase db reset` applies all migrations from scratch.
 
 **Deferred on purpose:** linking an existing client organization to a new LH client (conversion always creates a new one), LH demo data, revoking integrations at handover (integrations arrive in Phase 4), server-side PDF rendering.
+
+## Phase 4 status (2026-12-18): functional and verified
+
+**Built (on Phases 1–3; existing modules unchanged except a document category column, a sidebar item and the AI summary block in reports):**
+
+- **AI Intelligence workspace** (`/intelligence`): run analyses (whole organization or one consulting project), review suggestions, run log, owner-only AI configuration.
+- **Ten analyses:** document classification, information extraction (dates written in documents), duplicate detection (documents by hash and title similarity, suppliers/customers by tax code or name, products by name), missing information (12 rules), supplier and customer dependency (concentration, single points of failure, hub resources), inventory and resource imbalance (stock between warehouses, accountability load), historical comparison (month on month revenue and purchases, KPI changes), outcome analysis (variance against expectation, decisions never measured), recommendation generation (verified findings without a recommendation), AI-assisted diagnostic report summary (project draft report).
+- **Safeguards:** every claim cites source records of the same organization; every number, date, code and quoted text is checked against the figures of those records before saving; suggestions are labelled "Giả thuyết do AI tạo"; nothing becomes official without a human review (project items need an LH consultant); AI cannot write transactions, inventory, financial figures, KPI values or outcomes, and AI evidence starts unverified; organization isolation through RLS; no data leaves the app unless the owner authorized an external provider and the server holds a key.
+- **Modular providers:** built-in rule-based analyzer (default) and Claude by Anthropic (`claude-opus-5-5` by default, configurable model) behind one interface.
+
+**Verification:**
+
+- Database tests 53/53 (`pnpm test:db`), Phase 4 ×12: candidates cite same-org sources, outsiders blocked, record once and never repeat, claims without sources and cross-org sources refused, no direct edits, review permissions, hypothesis finding with unverified AI evidence, recommendation only after approval, rejected never re-proposed, no AI-written transactions/financials, owner-only authorization with scope, project suggestions need a consultant and stay internal.
+- Unit tests 11/11 (`pnpm test:unit`): evidence guard (Vietnamese numbers, invented numbers/dates/codes/quotes rejected), document heuristics, provider selection, redaction, and the Claude provider against a local stand-in for the Messages API (redacted payload, fallbacks on, unsupported quotes/dates/numbers discarded).
+- Browser tests 34/34 (`pnpm test:e2e`): Phase 1 ×9, Phase 2 ×10, Phase 3 ×8 (now including an AI report summary approved by the consultant and visible to the client in the published report), Phase 4 ×6 (run → labelled, sourced suggestions → approve into a hypothesis finding → classify a document → reject with reason → no repeats → run log → owner authorization flow without a server key), phone layout including the AI page. Run after a clean `supabase db reset`.
+
+**Not verified here:** a live call to Anthropic's API. This environment has no API key and cannot reach api.anthropic.com; the provider is tested against a local stand-in that speaks the same protocol. Set `LH_AI_ANTHROPIC_API_KEY` on the server and authorize it as the owner to use it.
+
+**Deferred on purpose:** external source integrations (Google Drive/Sheets, Notion) and ingestion jobs, embeddings/pgvector similarity, reading file contents (analyses read titles, descriptions, file names and stored records), background job queue (runs are synchronous, typically a few seconds).
